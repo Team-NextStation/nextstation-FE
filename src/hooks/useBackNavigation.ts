@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "react-router-dom";
+import { matchPath, useLocation, useNavigate } from "react-router-dom";
 import { useBackSwipe, useSwipeBackOverride } from "./useBackSwipe";
 
 interface BackNavigationOptions {
@@ -16,10 +16,11 @@ function hasPreviousAppEntry() {
 
 export function useAppBackSwipe() {
   const navigate = useNavigate();
-  const { key } = useLocation();
+  const { key, pathname } = useLocation();
+  const swipeEnabled = !matchPath("/main", pathname);
   useBackSwipe(() => {
-    if (hasPreviousAppEntry()) navigate(-1);
-  }, key);
+    if (swipeEnabled && hasPreviousAppEntry()) navigate(-1);
+  }, key, swipeEnabled);
 }
 
 export function useBackNavigation(
