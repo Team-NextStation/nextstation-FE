@@ -1,5 +1,5 @@
 import { API_BASE_URL } from "@/api/config";
-import { NATIVE_KAKAO_STATE_PREFIX } from "@/utils/kakaoNative";
+import { NATIVE_KAKAO_STATE_PREFIXES } from "@/utils/kakaoNative";
 
 const AGREED_TERMS_STORAGE_KEY = "auth.agreedTermsIds";
 const REQUIRED_TERMS_AGREED_STORAGE_KEY = "auth.requiredTermsAgreed";
@@ -303,12 +303,16 @@ export function getTerm(type: AuthTermType) {
   });
 }
 
-export function createKakaoOAuthState(nativeIOS = false) {
+export function createKakaoOAuthState(platform: string) {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
   const randomState = Array.from(bytes, (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
-  const state = nativeIOS ? `${NATIVE_KAKAO_STATE_PREFIX}${randomState}` : randomState;
+  const prefix =
+    platform === "ios" || platform === "android"
+      ? NATIVE_KAKAO_STATE_PREFIXES[platform]
+      : "";
+  const state = `${prefix}${randomState}`;
   sessionStorage.setItem(KAKAO_OAUTH_STATE_STORAGE_KEY, state);
   return state;
 }
@@ -541,9 +545,9 @@ export function kakaoLogin(
 
 export function createAppleNonce() {
   const bytes = crypto.getRandomValues(new Uint8Array(32));
-  return Array.from(bytes, (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join(
+    "",
+  );
 }
 
 interface AppleLoginResponse {
