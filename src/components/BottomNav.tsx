@@ -61,14 +61,14 @@ export default function BottomNav({ mode, activeTab = 'save' }: BottomNavProps) 
             <div className="pointer-events-none absolute inset-x-3 top-1 h-[16px] rounded-full bg-white/25 blur-md" />
             <button
               onClick={() => {
-                if (isChecking) return;
+                if (isChecking || activeTab === 'save') return;
 
                 if (!isLoggedIn) {
                   setIsLoginModalOpen(true);
                   return;
                 }
 
-                navigate("/course");
+                navigate("/course", { replace: true });
               }}
               className={`relative flex flex-col items-center rounded-[38px] px-6 py-2 gap-1 text-body-02 font-semibold leading-none whitespace-nowrap tracking-[-0.025em] text-center outline-none
                 ${activeTab === 'save'
@@ -85,7 +85,9 @@ export default function BottomNav({ mode, activeTab = 'save' }: BottomNavProps) 
             </button>
 
             <button
-              onClick={() => navigate(`/explore`)}
+              onClick={() => {
+                if (activeTab !== 'explore') navigate("/explore", { replace: true });
+              }}
               className={`relative flex flex-col items-center rounded-[38px] px-6 py-2 gap-1 text-body-02 font-semibold leading-none whitespace-nowrap tracking-[-0.025em] text-center outline-none
                 ${activeTab === 'explore'
                   ? activeTabClassName
@@ -110,7 +112,7 @@ export default function BottomNav({ mode, activeTab = 'save' }: BottomNavProps) 
                   return;
                 }
 
-                navigate(`/mypage`);
+                navigate("/mypage", { replace: true });
               }}
               className={`relative flex flex-col items-center rounded-[38px] px-6 py-2 gap-1 text-body-02 font-semibold leading-none whitespace-nowrap tracking-[-0.025em] text-center outline-none
                 ${activeTab === 'profile'
