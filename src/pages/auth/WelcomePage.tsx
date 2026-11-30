@@ -1,22 +1,22 @@
-import { useNavigate } from 'react-router-dom';
-import { useRef, useState } from 'react';
-import { Browser } from '@capacitor/browser';
-import { App } from '@capacitor/app';
-import titleImage from '@/assets/splash.svg';
-import archesImage from '@/assets/auth/welcome-arches.png';
-import trainCarImage from '@/assets/auth/welcome-train-car.png';
-import cloudFront from '@/assets/auth/welcome-cloud-front.svg';
-import cloudTop from '@/assets/auth/welcome-cloud-top.svg';
-import cloudLeft from '@/assets/auth/welcome-cloud-left.svg';
-import cloudMiddle from '@/assets/auth/welcome-cloud-middle.svg';
-import cloudSmall from '@/assets/auth/welcome-cloud-small.svg';
-import cloudRight from '@/assets/auth/welcome-cloud-right.svg';
-import appleImage from '@/assets/auth/welcome-apple.svg';
-import kakaoImage from '@/assets/auth/welcome-kakao.svg';
-import Header from '@/components/Header';
-import CTAButton from '@/components/CTAButton';
-import { Capacitor } from '@capacitor/core';
-import { AppleSignIn } from '@/api/appleSignIn';
+import { useNavigate } from "react-router-dom";
+import { useRef, useState } from "react";
+import { Browser } from "@capacitor/browser";
+import { App } from "@capacitor/app";
+import titleImage from "@/assets/splash.svg";
+import archesImage from "@/assets/auth/welcome-arches.png";
+import trainCarImage from "@/assets/auth/welcome-train-car.png";
+import cloudFront from "@/assets/auth/welcome-cloud-front.svg";
+import cloudTop from "@/assets/auth/welcome-cloud-top.svg";
+import cloudLeft from "@/assets/auth/welcome-cloud-left.svg";
+import cloudMiddle from "@/assets/auth/welcome-cloud-middle.svg";
+import cloudSmall from "@/assets/auth/welcome-cloud-small.svg";
+import cloudRight from "@/assets/auth/welcome-cloud-right.svg";
+import appleImage from "@/assets/auth/welcome-apple.svg";
+import kakaoImage from "@/assets/auth/welcome-kakao.svg";
+import Header from "@/components/Header";
+import CTAButton from "@/components/CTAButton";
+import { Capacitor } from "@capacitor/core";
+import { AppleSignIn } from "@/api/appleSignIn";
 import {
   appleLogin,
   createAppleNonce,
@@ -27,13 +27,16 @@ import {
   saveAppleSignupToken,
   saveRole,
   saveSignupToken,
-} from '@/api/auth';
-import { getMyProfile } from '@/api/member';
-import { runNativeKakaoLogin } from '@/utils/kakaoNative';
+} from "@/api/auth";
+import { getMyProfile } from "@/api/member";
+import { runNativeKakaoLogin } from "@/utils/kakaoNative";
 
 export default function WelcomePage() {
   const navigate = useNavigate();
-  const isNativeIOS = Capacitor.getPlatform() === 'ios';
+  const platform = Capacitor.getPlatform();
+  const isNativeIOS = platform === "ios";
+  const isNativeAndroid = platform === "android";
+  const isNativeApp = isNativeIOS || isNativeAndroid;
   const kakaoLoginPending = useRef(false);
   const [isKakaoLoggingIn, setIsKakaoLoggingIn] = useState(false);
 
@@ -43,29 +46,31 @@ export default function WelcomePage() {
     const redirectUri = getKakaoRedirectUri();
 
     if (!restApiKey) {
-      window.alert('카카오 REST API 키가 설정되지 않았습니다.');
+      window.alert("카카오 REST API 키가 설정되지 않았습니다.");
       return;
     }
 
     kakaoLoginPending.current = true;
     setIsKakaoLoggingIn(true);
     try {
-      const state = createKakaoOAuthState(isNativeIOS);
+      const state = createKakaoOAuthState(platform);
       const params = new URLSearchParams({
         client_id: restApiKey,
         redirect_uri: redirectUri,
-        response_type: 'code',
+        response_type: "code",
         state,
       });
       const url = `https://kauth.kakao.com/oauth/authorize?${params}`;
-      if (!isNativeIOS) {
+      if (!isNativeApp) {
         window.location.assign(url);
         return;
       }
 
       const path = await runNativeKakaoLogin(url, state, {
-        listenUrl: (listener) => App.addListener('appUrlOpen', ({ url }) => listener(url)),
-        listenFinished: (listener) => Browser.addListener('browserFinished', listener),
+        listenUrl: (listener) =>
+          App.addListener("appUrlOpen", ({ url }) => listener(url)),
+        listenFinished: (listener) =>
+          Browser.addListener("browserFinished", listener),
         open: (url) => Browser.open({ url }),
         close: () => Browser.close(),
       });
@@ -76,7 +81,7 @@ export default function WelcomePage() {
       }
     } catch {
       clearKakaoOAuthState();
-      window.alert('카카오 로그인 화면을 열지 못했습니다. 다시 시도해주세요.');
+      window.alert("카카오 로그인 화면을 열지 못했습니다. 다시 시도해주세요.");
     } finally {
       kakaoLoginPending.current = false;
       setIsKakaoLoggingIn(false);
@@ -84,8 +89,8 @@ export default function WelcomePage() {
   };
 
   const handleAppleLogin = async () => {
-    if (Capacitor.getPlatform() !== 'ios') {
-      window.alert('Apple 로그인은 iOS 앱에서만 사용할 수 있습니다.');
+    if (Capacitor.getPlatform() !== "ios") {
+      window.alert("Apple 로그인은 iOS 앱에서만 사용할 수 있습니다.");
       return;
     }
 
@@ -95,38 +100,38 @@ export default function WelcomePage() {
       const { identityToken } = await AppleSignIn.signIn({ nonce });
       const result = await appleLogin(identityToken, nonce);
 
-      if (result.resultType === 'LOGIN_SUCCESS' && result.accessToken) {
+      if (result.resultType === "LOGIN_SUCCESS" && result.accessToken) {
         saveAccessToken(result.accessToken);
         if (result.role) {
           saveRole(result.role);
         }
         await getMyProfile();
-        navigate('/', { replace: true });
+        navigate("/", { replace: true });
         return;
       }
 
-      if (result.resultType === 'PENDING_PROFILE' && result.signupToken) {
+      if (result.resultType === "PENDING_PROFILE" && result.signupToken) {
         saveSignupToken(result.signupToken);
-        navigate('/auth/profile', { replace: true });
+        navigate("/auth/profile", { replace: true });
         return;
       }
 
-      if (result.resultType === 'NEW_MEMBER' && result.appleSignupToken) {
+      if (result.resultType === "NEW_MEMBER" && result.appleSignupToken) {
         saveAppleSignupToken(result.appleSignupToken);
-        navigate('/auth/terms?provider=apple', { replace: true });
+        navigate("/auth/terms?provider=apple", { replace: true });
         return;
       }
 
-      window.alert('Apple 로그인 응답을 확인할 수 없습니다.');
+      window.alert("Apple 로그인 응답을 확인할 수 없습니다.");
     } catch (error) {
-      if (error instanceof Error && error.message.includes('취소')) {
+      if (error instanceof Error && error.message.includes("취소")) {
         return;
       }
 
       window.alert(
         error instanceof Error
           ? error.message
-          : 'Apple 로그인 요청에 실패했습니다.',
+          : "Apple 로그인 요청에 실패했습니다.",
       );
     }
   };
@@ -239,7 +244,7 @@ export default function WelcomePage() {
             <CTAButton
               submitOnEnter
               className="mx-auto shadow-[0_0_4px_var(--color-secondary-50)]"
-              onClick={() => navigate('/auth/login')}
+              onClick={() => navigate("/auth/login")}
             >
               이메일로 이어가기
             </CTAButton>
