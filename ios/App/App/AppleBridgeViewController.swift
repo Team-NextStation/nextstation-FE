@@ -13,6 +13,10 @@ final class AppleBridgeViewController: CAPBridgeViewController {
     private var isDraggingBack = false
     private var isSettlingBack = false
     private var pendingBack: DispatchWorkItem?
+    private lazy var backSwipe = UIScreenEdgePanGestureRecognizer(
+        target: self,
+        action: #selector(handleBackSwipe(_:))
+    )
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -38,10 +42,6 @@ final class AppleBridgeViewController: CAPBridgeViewController {
         container.addSubview(webView)
         view = container
 
-        let backSwipe = UIScreenEdgePanGestureRecognizer(
-            target: self,
-            action: #selector(handleBackSwipe(_:))
-        )
         backSwipe.edges = .left
         view.addGestureRecognizer(backSwipe)
         webView.scrollView.panGestureRecognizer.require(toFail: backSwipe)
@@ -171,13 +171,14 @@ final class AppleBridgeViewController: CAPBridgeViewController {
         }
     }
 
-    fileprivate func routeChanged(index: Int, key: String) {
-        guard index != historyIndex || key != historyKey else { return }
+    fileprivate func routeChanged(index: Int, key: String, swipeEnabled: Bool) {
+        guard index != historyIndex || key != historyKey || swipeEnabled != backSwipe.isEnabled else { return }
         if isDraggingBack, !previousPage.isHidden { settleBack(navigated: pendingBack != nil) }
         isDraggingBack = false
 
         historyIndex = index
         historyKey = key
+        backSwipe.isEnabled = swipeEnabled
         snapshots = snapshots.filter { $0.key < index && $0.key >= index - 4 }
         snapshotRevision += 1
         let revision = snapshotRevision
@@ -238,8 +239,9 @@ final class BackSwipePlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
 
+        let swipeEnabled = call.getBool("swipeEnabled") ?? true
         DispatchQueue.main.async { [weak self] in
-            self?.controller?.routeChanged(index: index, key: key)
+            self?.controller?.routeChanged(index: index, key: key, swipeEnabled: swipeEnabled)
             call.resolve()
         }
     }
