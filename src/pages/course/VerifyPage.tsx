@@ -5,7 +5,6 @@ import CourseCard from "@/pages/course/components/CourseCard";
 import CourseNumber from "@/pages/course/components/CourseNumber";
 import Header from "@/components/Header";
 import StationTitle from "@/components/StationTitle";
-import type { SubwayLine } from "@/types/subway";
 import { useEffect, useRef, useState } from "react";
 import { Capacitor } from "@capacitor/core";
 import {
@@ -484,7 +483,7 @@ export default function VerifyPage() {
       {/* 역명 */}
       <section className="flex justify-center">
         <StationTitle
-          line={course.lineId as SubwayLine}
+          line={course.lineId}
           stationName={course.stationName}
         />
       </section>
