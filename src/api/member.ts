@@ -34,6 +34,7 @@ export interface PublicMemberProfile extends MemberProfile {
 
 export interface PublicMemberStamp {
   stationId: number;
+  imageUrl?: string | null;
   stationName: string;
   line: LikedCourseLine | null;
 }

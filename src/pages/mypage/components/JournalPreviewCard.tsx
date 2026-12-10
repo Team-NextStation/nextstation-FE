@@ -1,14 +1,13 @@
 import CardBG from "@/assets/card-default.svg?react";
-import type { SubwayLine } from "@/types/subway";
 import LineBadge from "@/components/LineBadge";
 
 export default function JournalPreviewCard({
-  lineId,
+  line,
   stationName,
   journalTitle,
   thumbnailUrl,
 }: {
-  lineId?: number;
+  line?: string | number;
   stationName: string;
   journalTitle: string;
   thumbnailUrl: string | null;
@@ -35,8 +34,8 @@ export default function JournalPreviewCard({
       <div className="relative z-10 flex h-full flex-col items-start justify-end gap-1 px-3 pt-[95px] pb-4">
         {/* station info */}
         <div className="flex gap-1 z-10 items-center">
-          {lineId !== undefined && (
-            <LineBadge line={lineId as SubwayLine} size="small" />
+          {line !== undefined && (
+            <LineBadge line={line} size="small" />
           )}
           <span
             className={`text-caption justify-center ${textColorClass} leading-[1.4] tracking-[-0.25px] break-keep`}

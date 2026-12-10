@@ -10,6 +10,7 @@ export interface Stamp {
   stationId: number;
   stationName: string;
   line: Line;
+  imageUrl?: string | null;
 }
 
 export interface StampsResponseItem {
@@ -50,9 +51,11 @@ export async function getStamps(): Promise<Stamps> {
 
 export interface StampDetailResponseItem {
   // 백으로부터의 응답 형태
-  staionId: number;
+  stationId?: number;
+  staionId?: number;
   stationName: string;
   line: Line;
+  imageUrl?: string | null;
   acquiredAt: string;
   journalId: number;
 }
@@ -62,6 +65,7 @@ export interface StampDetail {
   stationId: number;
   stationName: string;
   line: Line;
+  imageUrl?: string | null;
   acquiredAt: string;
   journalId: number;
 }
@@ -85,9 +89,10 @@ export async function getStampsDetail(stationId: number): Promise<StampDetail> {
   const item: StampDetailResponseItem = json.data;
 
   return {
-    stationId: item.staionId,
+    stationId: item.stationId ?? item.staionId ?? stationId,
     stationName: item.stationName,
     line: item.line,
+    imageUrl: item.imageUrl,
     acquiredAt: item.acquiredAt,
     journalId: item.journalId,
   };
