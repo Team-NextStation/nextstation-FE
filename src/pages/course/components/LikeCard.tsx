@@ -1,4 +1,4 @@
-import LineBadge, { type SubwayLine } from "@/components/LineBadge";
+import LineBadge from "@/components/LineBadge";
 import CardBG from "@/assets/card-default.svg?react";
 import LikeCheckIcon from "@/assets/like/likeCheck.svg?react";
 import LikeSelectIcon from "@/assets/like/likeSelect.svg?react";
@@ -8,7 +8,7 @@ interface LikeCardProps {
   journalId: number;
   courseName: string;
   stationName: string;
-  lineId: SubwayLine;
+  lineId: string | number;
   imageUrl: string | null;
   isSelectMode: boolean;
   isSelected: boolean;

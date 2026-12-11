@@ -1,8 +1,7 @@
-import type { SubwayLine } from "@/types/subway";
 import LineBadge from "@/components/LineBadge";
 
 export interface StationLineItem {
-  line: SubwayLine;
+  line: string | number;
   stationName: string;
 }
 

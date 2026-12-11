@@ -57,7 +57,6 @@ export interface CopyPreviewCourse {
 }
 
 import { fetchWithRequiredAuth, getAccessToken } from "@/api/auth";
-import type { SubwayLine } from "@/types/subway";
 
 import { API_BASE_URL } from "@/api/config";
 
@@ -77,7 +76,7 @@ export interface CourseDetailPlaceData {
 
 export interface CourseDetailData {
   id: number;
-  line: SubwayLine;
+  line: string | number;
   stationName: string;
   journalTitle: string;
   viewCount: number;

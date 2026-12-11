@@ -141,7 +141,7 @@ export default function PlaceEditPage() {
         <div className="flex flex-col w-[360px] px-2.5 py-5 gap-2.5 bg-white rounded-lg">
           <div className="flex gap-1 items-center">
             {place.representativeLine && (
-              <LineBadge line={place.representativeLine.id} />
+              <LineBadge line={place.representativeLine.code || place.representativeLine.id} />
             )}
             <span className="text-body-01 leading-[1.4] tracking-[-0.35px] text-gray-100">
               {place.stationName}

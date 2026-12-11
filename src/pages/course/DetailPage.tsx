@@ -18,7 +18,6 @@ import {
   type TravelDuration,
 } from "@/api/journal";
 import StationLineList from "@/components/StationLineList";
-import type { SubwayLine } from "@/types/subway";
 import CourseDetailPlace from "./components/CourseDetailPlace";
 import { showToast } from "./components/ShowToast";
 import {
@@ -35,9 +34,6 @@ import JournalEditForm, {
 } from "./components/JournalEditForm";
 import ReportModal from "@/components/ReportModal";
 import { useSwipeBackOverride } from "@/hooks/useBackSwipe";
-
-const isSubwayLine = (value: number): value is SubwayLine =>
-  Number.isInteger(value) && value >= 1 && value <= 9;
 
 const isPositiveId = (value: number) =>
   Number.isSafeInteger(value) && value > 0;
@@ -73,13 +69,10 @@ function mapJournalToCourse(journal: JournalDetail): CourseDetailData {
   if (!isPositiveId(journal.courseId)) {
     throw new Error("코스 식별자가 올바르지 않습니다.");
   }
-  if (!isSubwayLine(journal.line.id)) {
-    throw new Error("지원하지 않는 지하철 노선입니다.");
-  }
 
   return {
     id: journal.courseId,
-    line: journal.line.id,
+    line: journal.line.code || journal.line.id,
     stationName: journal.stationName,
     journalTitle: journal.journalTitle,
     viewCount: journal.viewCount,
