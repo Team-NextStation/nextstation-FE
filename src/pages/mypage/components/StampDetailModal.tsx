@@ -5,9 +5,8 @@ import Close from "@/assets/close.svg?react";
 import StationTitle from "@/components/StationTitle";
 import Download from "@/assets/download.svg?react";
 import CTAButton from "@/components/CTAButton";
-import { STATION_STAMP_MAP } from "@/data/stampMaps";
+import StampImage from "@/components/StampImage";
 import type { StampDetail } from "@/api/stamp";
-import type { SubwayLine } from "@/types/subway";
 import { useRef } from "react";
 import { toBlob, toPng } from "html-to-image";
 import Star1 from "@/assets/Star1.svg?react";
@@ -15,6 +14,9 @@ import Star2 from "@/assets/Star2.svg?react";
 import Star3 from "@/assets/Star3.svg?react";
 import { formatAcquiredAtToDisplayDate } from "@/utils/logDate";
 import { useNavigate } from "react-router-dom";
+import { showToast } from "@/pages/course/components/ShowToast";
+
+const exportOptions = { includeQueryParams: true };
 
 export default function StampDetailModal({
   onClose,
@@ -26,7 +28,6 @@ export default function StampDetailModal({
   onWriteJournal: () => void;
 }) {
   const navigate = useNavigate();
-  const StampIcon = STATION_STAMP_MAP[stamp.stationName] ?? null;
   const targetRef = useRef<HTMLDivElement>(null);
 
   const handleGoToJournal = () => {
@@ -39,12 +40,14 @@ export default function StampDetailModal({
   };
 
   const handleSaveImage = async () => {
-    if (!targetRef.current) return;
+    const target = targetRef.current;
+    if (!target || !stamp.imageUrl) return;
 
     try {
+      await Promise.all(Array.from(target.querySelectorAll("img"), (image) => image.decode()));
       // Android 앱인 경우 - 캐시에 파일로 저장한 뒤 공유 시트로 넘김
       if (Capacitor.getPlatform() === "android") {
-        const dataUrl = await toPng(targetRef.current);
+        const dataUrl = await toPng(target, exportOptions);
         const base64 = dataUrl.split(",")[1];
         const { uri } = await Filesystem.writeFile({
           path: `stamp_${Date.now()}.png`,
@@ -60,7 +63,7 @@ export default function StampDetailModal({
       }
 
       // iOS 또는 웹인 경우 - 기존 코드 그대로
-      const blob = await toBlob(targetRef.current);
+      const blob = await toBlob(target, exportOptions);
 
       if (blob) {
         const file = new File([blob], `${stamp.stationName}_스탬프.png`, {
@@ -79,7 +82,7 @@ export default function StampDetailModal({
         }
       }
 
-      const dataUrl = await toPng(targetRef.current);
+      const dataUrl = await toPng(target, exportOptions);
       const link = document.createElement("a");
       link.download = `${stamp.stationName}_스탬프.png`;
       link.href = dataUrl;
@@ -92,6 +95,7 @@ export default function StampDetailModal({
         return;
       }
       console.error(e);
+      showToast({ message: "스탬프 이미지를 저장하지 못했습니다." });
     }
   };
 
@@ -105,11 +109,12 @@ export default function StampDetailModal({
       <Star3 className="flex absolute bottom-[17px] right-[19px]" />
       <div className="relative flex flex-col items-center gap-8">
         <StationTitle
-          line={stamp.line.id as SubwayLine}
+          line={stamp.line.code || stamp.line.id}
           stationName={stamp.stationName}
-          className="w-[286px] shadow-none"
+          className="w-[286px]"
+          showShadow={false}
         />
-        {StampIcon && <StampIcon className="size-[208px]" />}
+        <StampImage imageUrl={stamp.imageUrl} className="size-[208px]" />
         <span className="text-body-01 text-gray-80 leading-[1.4] tracking-[-0.35px]">
           {formatAcquiredAtToDisplayDate(stamp.acquiredAt)} 획득
         </span>
@@ -132,14 +137,14 @@ export default function StampDetailModal({
             <Close className="size-6" />
           </button>
           <StationTitle
-            line={stamp.line.id as SubwayLine}
+            line={stamp.line.code || stamp.line.id}
             stationName={stamp.stationName}
           />
         </div>
 
         {/* stamp */}
         <div className="flex">
-          {StampIcon && <StampIcon className="size-[208px]" />}
+          <StampImage imageUrl={stamp.imageUrl} className="size-[208px]" />
         </div>
 
         {/* date */}
@@ -153,7 +158,8 @@ export default function StampDetailModal({
         <div className="flex flex-col items-center gap-4">
           <button
             type="button"
-            className="flex gap-[5px] items-center justify-center"
+            className="flex gap-[5px] items-center justify-center disabled:opacity-50"
+            disabled={!stamp.imageUrl}
             onClick={handleSaveImage}
           >
             <Download />

@@ -184,6 +184,7 @@ export interface Journals {
 
 export interface Course {
   memberStampId: number;
+  imageUrl?: string | null;
   stationName: string;
   line: Line;
   courseName: string;

@@ -1,6 +1,6 @@
 import StampEmpty from "@/assets/stamp-empty.svg?react";
 import BaseLoading from "@/components/BaseLoading";
-import { STATION_STAMP_MAP } from "@/data/stampMaps";
+import StampImage from "@/components/StampImage";
 import {
   type Stamp,
   type StampDetail,
@@ -21,9 +21,11 @@ const SWIPE_THRESHOLD = 50;
 const STAMPS_PER_PAGE = 12;
 const PAGE_WIDTH = 300; // 카드 내부 컨텐츠 너비
 
+type StampPreview = Pick<Stamp, "stationId" | "stationName" | "imageUrl">;
+
 interface StampListViewProps {
   isMyProfile?: boolean;
-  stamps?: Stamp[];
+  stamps?: StampPreview[];
 }
 
 export default function StampListView({
@@ -74,13 +76,16 @@ export default function StampListView({
     }
   };
 
-  const handleStampClick = async (stamp: Stamp) => {
+  const handleStampClick = async (stamp: StampPreview) => {
     if (isStampDetailLoading) return;
 
     try {
       setIsStampDetailLoading(true);
       const detail = await getStampsDetail(stamp.stationId);
-      setSelectedStampDetail(detail);
+      setSelectedStampDetail({
+        ...detail,
+        imageUrl: detail.imageUrl ?? stamp.imageUrl,
+      });
       setIsStampDetailModalOpen(true);
     } catch (e) {
       console.error(e);
@@ -187,9 +192,15 @@ export default function StampListView({
                   (pageIndex + 1) * STAMPS_PER_PAGE,
                 )
                 .map((stamp) => {
-                  const StampIcon =
-                    STATION_STAMP_MAP[stamp.stationName] ?? null;
-                  if (!StampIcon) return null;
+                  const preview = stamp.imageUrl ? (
+                    <StampImage
+                      imageUrl={stamp.imageUrl}
+                      alt={isMyProfile ? "" : `${stamp.stationName} 스탬프`}
+                      className="size-full"
+                    />
+                  ) : (
+                    <span className="text-caption text-gray-70">{stamp.stationName}</span>
+                  );
 
                   return isMyProfile ? (
                     <button
@@ -199,14 +210,12 @@ export default function StampListView({
                       className="size-[92px]"
                       onClick={() => void handleStampClick(stamp)}
                     >
-                      <StampIcon aria-hidden="true" className="size-[92px]" />
+                      {preview}
                     </button>
                   ) : (
-                    <StampIcon
-                      key={stamp.stationId}
-                      aria-label={`${stamp.stationName} 스탬프`}
-                      className="size-[92px]"
-                    />
+                    <div key={stamp.stationId} className="grid size-[92px] place-items-center">
+                      {preview}
+                    </div>
                   );
                 })}
             </div>

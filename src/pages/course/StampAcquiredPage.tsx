@@ -3,7 +3,7 @@ import LottieModule, { type LottieRefCurrentProps } from "lottie-react";
 import { motion } from "motion/react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { useLogDraft } from "./contexts/LogDraftContext";
-import { STATION_STAMP_MAP } from "@/data/stampMaps";
+import StampImage from "@/components/StampImage";
 import type { CourseCompletionResult } from "@/api/savedCourse";
 import confetti from "@/assets/lottie/confetti.json";
 
@@ -20,7 +20,6 @@ function StampAcquiredPage() {
   const { draft } = useLogDraft();
   const completionResult = location.state as CourseCompletionResult | null;
   const stationName = completionResult?.stationName ?? draft.stationName ?? "";
-  const StampIcon = STATION_STAMP_MAP[stationName] ?? null;
   const lottieRef = useRef<LottieRefCurrentProps | null>(null);
 
   const handleComplete = () => {
@@ -72,7 +71,7 @@ function StampAcquiredPage() {
           }}
           transition={{ duration: 0.92, ease: [0.22, 1, 0.36, 1] }}
         >
-          {StampIcon ? <StampIcon className="h-full w-full" /> : null}
+          <StampImage imageUrl={completionResult?.imageUrl} className="h-full w-full" />
         </motion.div>
       </div>
     </main>

@@ -243,8 +243,8 @@ export default function MainPage() {
                   key={course.courseId}
                   courseId={course.courseId}
                   name={course.name}
-                  line={course.line.name}
-                  stationName={course.stationName}
+                  line={course.line.code || course.line.id}
+                  imageUrl={course.imageUrl}
                   isCompleted={course.isCompleted}
                   onCompletedClick={() => handleCompletedClick(course)}
                   isDeleteMode={isDeleteMode}

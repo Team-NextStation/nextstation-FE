@@ -11,6 +11,7 @@ export interface Course {
   stationName: string;
   line: Line;
   isCompleted: boolean;
+  imageUrl?: string | null;
 }
 
 export interface SavedCourseResponseItem {
@@ -82,6 +83,7 @@ export async function deleteSavedCourses(courseIds: number[]): Promise<void> {
 
 export interface CourseCompletionResult {
   memberStampId: number;
+  imageUrl?: string | null;
   stationId: number;
   stationName: string;
   acquiredAt: string;

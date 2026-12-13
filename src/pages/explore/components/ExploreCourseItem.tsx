@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import Heart from "@/assets/heart.svg?react";
 import CoursePhoto from "@/assets/card-default.svg?react";
 import HeartFilled from "@/assets/explore/heart-filled.svg?react";
-import LineBadge, { type SubwayLine } from "@/components/LineBadge";
+import LineBadge from "@/components/LineBadge";
 import CourseRankBadge from "./CourseRankBadge";
 import { likeExploreCourse, unlikeExploreCourse } from "@/api/explore";
 import type { ExploreCourseLine } from "@/api/explore";
@@ -23,11 +23,6 @@ interface ExploreCourseItemProps {
   tags?: string[];
 }
 
-function getSubwayLine(code: string): SubwayLine | null {
-  const matchedLine = /^LINE_([1-9])$/.exec(code);
-  return matchedLine ? (Number(matchedLine[1]) as SubwayLine) : null;
-}
-
 export default function ExploreCourseItem({
   imageUrl,
   isLiked = false,
@@ -46,7 +41,6 @@ export default function ExploreCourseItem({
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const displayedLikeCount =
     likeCount + (liked === originalLiked ? 0 : liked ? 1 : -1);
-  const subwayLine = line ? getSubwayLine(line.code) : null;
 
   useEffect(() => {
     return subscribeToAccessTokenChange((token) => {
@@ -120,7 +114,7 @@ export default function ExploreCourseItem({
       <div className="flex min-w-0 flex-1 flex-col justify-center gap-2.5">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1">
-            {subwayLine && <LineBadge line={subwayLine} />}
+            {line && <LineBadge line={line.code || line.id} />}
             <span className="whitespace-nowrap text-body-02 leading-[1.4] tracking-[-0.025em] text-gray-100">
               {stationName}
             </span>

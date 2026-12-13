@@ -44,7 +44,7 @@ export default function PlacePreviewCard({
         <div className="flex flex-col gap-1">
           <div className="flex items-center justify-between">
             <div className="flex gap-1">
-              {line && <LineBadge line={line.id} />}
+              {line && <LineBadge line={line.code || line.id} />}
               <span className="flex items-center text-gray-100 text-body-02 leading-[1.4] tracking-[-0.3px]">
                 {station}
               </span>

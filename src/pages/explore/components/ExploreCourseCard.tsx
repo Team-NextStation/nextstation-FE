@@ -7,7 +7,7 @@ import {
 import Heart from "@/assets/heart.svg?react";
 import CardBG from "@/assets/card-default.svg?react";
 import HeartFilled from "@/assets/explore/heart-filled.svg?react";
-import LineBadge, { type SubwayLine } from "@/components/LineBadge";
+import LineBadge from "@/components/LineBadge";
 import CourseRankBadge from "./CourseRankBadge";
 import LeadToLoginModal from "@/components/LeadToLoginModal";
 import { getAccessToken, subscribeToAccessTokenChange } from "@/api/auth";
@@ -20,11 +20,6 @@ interface ExploreCourseCardProps {
 
 const CARD_GRADIENT =
   "linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.75) 100%)";
-
-function getSubwayLine(code: string): SubwayLine | null {
-  const matchedLine = /^LINE_([1-9])$/.exec(code);
-  return matchedLine ? (Number(matchedLine[1]) as SubwayLine) : null;
-}
 
 export default function ExploreCourseCard({
   course,
@@ -42,7 +37,6 @@ export default function ExploreCourseCard({
     ? `${CARD_GRADIENT}, url(${course.imageUrl})`
     : undefined;
   const textColorClass = hasBackgroundImage ? "text-white" : "text-gray-100";
-  const subwayLine = course.line ? getSubwayLine(course.line.code) : null;
 
   useEffect(() => {
     return subscribeToAccessTokenChange((token) => {
@@ -108,7 +102,7 @@ export default function ExploreCourseCard({
         <div
           className={`inline-flex items-center gap-1 whitespace-nowrap text-body-02 ${textColorClass}`}
         >
-          {subwayLine && <LineBadge line={subwayLine} />}
+          {course.line && <LineBadge line={course.line.code || course.line.id} />}
           {course.stationName}
         </div>
         <p

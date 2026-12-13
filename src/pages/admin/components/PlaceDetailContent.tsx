@@ -14,7 +14,7 @@ export default function PlaceDetailContent({ place }: { place: placeDetail }) {
       <div className="flex flex-col gap-2.5">
         <div className="flex items-center gap-1">
           {place.representativeLine && (
-            <LineBadge line={place.representativeLine.id} />
+            <LineBadge line={place.representativeLine.code || place.representativeLine.id} />
           )}
           <span className="text-body-01 leading-[1.4] tracking-[-0.35px] text-gray-100">
             {place.stationName}

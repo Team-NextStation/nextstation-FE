@@ -8,9 +8,9 @@ import {
 import Header from "@/components/Header";
 import CTAButton from "../../components/CTAButton";
 import BackVector from '@/assets/BackVector.svg?react';
-import StampGongneung from '@/assets/stamp/stamp-gongneung.svg?react';
-import StampMajang from '@/assets/stamp/stamp-majang.svg?react';
-import StampBomun from '@/assets/stamp/stamp-bomun.svg?react';
+import StampGongneung from "@/assets/recommend/stamp-gongneung.svg?react";
+import StampMajang from "@/assets/recommend/stamp-majang.svg?react";
+import StampBomun from "@/assets/recommend/stamp-bomun.svg?react";
 
 function RecommendPage() {
   const navigate = useNavigate();
@@ -79,15 +79,15 @@ function RecommendPage() {
             <BackVector className="absolute inset-0 size-full"/>
 
             <div className="absolute left-[35px] top-[20px] size-[206px] rotate-[-3.97deg]">
-              <StampGongneung className="size-full" />
+              <StampGongneung aria-hidden="true" className="size-full" />
             </div>
 
             <div className="absolute right-[25px] top-[150px] size-[148px] rotate-[13.88deg]">
-              <StampMajang className="size-full" />
+              <StampMajang aria-hidden="true" className="size-full" />
             </div>
 
             <div className="absolute left-[80px] bottom-[20px] size-[137px] rotate-[-1.36deg]">
-              <StampBomun className="size-full" />
+              <StampBomun aria-hidden="true" className="size-full" />
             </div>
           </div>
         </div>

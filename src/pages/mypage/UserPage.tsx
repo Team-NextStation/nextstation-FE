@@ -14,7 +14,7 @@ import {
   type PublicMemberCourse,
   type PublicMemberProfile,
 } from "@/api/member";
-import type { Stamp } from "@/api/stamp";
+import type { PublicMemberStamp } from "@/api/member";
 import BackIcon from "@/assets/back.svg?react";
 import MoreIcon from "@/assets/like/more.svg?react";
 import JournalPreviewCard from "./components/JournalPreviewCard";
@@ -29,7 +29,7 @@ export default function UserPage() {
   const memberId = Number(memberIdParam);
   const hasValidMemberId = Number.isSafeInteger(memberId) && memberId > 0;
   const [profile, setProfile] = useState<PublicMemberProfile | null>(null);
-  const [stamps, setStamps] = useState<Stamp[]>([]);
+  const [stamps, setStamps] = useState<PublicMemberStamp[]>([]);
   const [journals, setJournals] = useState<PublicMemberCourse[]>([]);
   const isStampMode = searchParams.get("tab") !== "journal";
   const [nextCursor, setNextCursor] = useState<string | null>(null);
@@ -73,12 +73,7 @@ export default function UserPage() {
 
         setProfile(profileResponse);
         setIsBlocked(profileResponse.blocked);
-        setStamps(
-          stampResponse.flatMap((stamp) => {
-            const line = stamp.line;
-            return line ? [{ ...stamp, line }] : [];
-          }),
-        );
+        setStamps(stampResponse);
         setJournals(courseResponse.courses);
         setNextCursor(courseResponse.nextCursor);
         setHasNext(courseResponse.hasNext);
@@ -287,7 +282,7 @@ export default function UserPage() {
                   aria-label={`${journal.name} 상세 보기`}
                 >
                   <JournalPreviewCard
-                    lineId={journal.line?.id}
+                    line={journal.line?.code || journal.line?.id}
                     stationName={journal.stationName}
                     journalTitle={journal.name}
                     thumbnailUrl={journal.imageUrl}

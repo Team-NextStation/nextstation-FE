@@ -381,7 +381,7 @@ export default function MyPage() {
                 >
                   <JournalPreviewCard
                     key={journal.journalId}
-                    lineId={journal.line.id}
+                    line={journal.line.code || journal.line.id}
                     stationName={journal.stationName}
                     journalTitle={journal.title}
                     thumbnailUrl={journal.thumbnailUrl}

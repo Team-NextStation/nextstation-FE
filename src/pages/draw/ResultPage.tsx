@@ -43,7 +43,7 @@ function ResultPage() {
       {/* title */}
       <section className='flex justify-center'>
         <StationTitle
-          line={primaryLine.id}
+          line={primaryLine.code || primaryLine.id}
           stationName={station.stationName}
         />
       </section>

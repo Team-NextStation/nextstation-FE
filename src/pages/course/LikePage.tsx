@@ -6,7 +6,6 @@ import ConfirmModal from '@/components/ConfirmModal';
 import SelectDropdown from './components/SelectDropdown';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import type { SubwayLine } from '@/components/LineBadge';
 import LikeCard from './components/LikeCard';
 import LikeEmpty from '@/assets/like/like-empty.svg?react';
 import {
@@ -215,7 +214,7 @@ function LikePage() {
               journalId={course.journalId}
               courseName={course.name}
               stationName={course.stationName}
-              lineId={course.line.id as SubwayLine}
+              lineId={course.line.code || course.line.id}
               imageUrl={course.imageUrl}
               isSelectMode={isSelectMode}
               isSelected={

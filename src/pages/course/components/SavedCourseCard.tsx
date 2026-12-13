@@ -2,16 +2,14 @@ import CardActionButton from "./CardActionButton";
 import { useNavigate } from "react-router-dom";
 import Selected from "@/assets/selected.svg?react";
 import Unselected from "@/assets/unselected.svg?react";
-import {
-  DISABLED_LINE_STAMP_MAP,
-  STATION_STAMP_MAP,
-} from "@/data/stampMaps";
+import StampImage from "@/components/StampImage";
+import { useStationLine } from "@/hooks/useStationLine";
 
 export default function SavedCourseCard({
   courseId,
   name,
   line,
-  stationName,
+  imageUrl,
   isCompleted,
   onCompletedClick,
   isDeleteMode,
@@ -20,8 +18,8 @@ export default function SavedCourseCard({
 }: {
   courseId: number;
   name: string;
-  line: string;
-  stationName: string;
+  line: string | number;
+  imageUrl?: string | null;
   isCompleted: boolean;
   onCompletedClick: () => void;
   isDeleteMode: boolean;
@@ -29,9 +27,8 @@ export default function SavedCourseCard({
   handleSelected: (targetId: number) => void;
 }) {
   const navigate = useNavigate();
-  const StampIcon = isCompleted
-    ? STATION_STAMP_MAP[stationName]
-    : DISABLED_LINE_STAMP_MAP[line];
+  const artwork = useStationLine(isCompleted ? undefined : line);
+  const stampUrl = isCompleted ? imageUrl : artwork?.disabledStampImageUrl;
 
   return (
     <div
@@ -40,7 +37,9 @@ export default function SavedCourseCard({
         if (isDeleteMode) handleSelected(courseId);
       }}
     >
-      <div>{StampIcon ? <StampIcon className="w-16 h-16" /> : null}</div>
+      <div className="size-16 shrink-0">
+        <StampImage imageUrl={stampUrl} className="size-full" />
+      </div>
       <div className="flex flex-col flex-1 gap-2.5">
         <span className="text-black text-subtitle font-semibold leading-[1.4] tracking-[-0.4px]">
           {name}

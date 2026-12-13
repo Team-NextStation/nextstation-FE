@@ -1,7 +1,6 @@
 import Header from "@/components/Header";
 import BaseLoading from "@/components/BaseLoading";
 import StationTitle from "@/components/StationTitle";
-import type { SubwayLine } from "@/types/subway";
 import SubwayLineChip from "@/components/SubwayLineChip";
 import CTAButton from "@/components/CTAButton";
 import CourseCard from "./components/CourseCard";
@@ -150,7 +149,7 @@ export default function CreatePage() {
       {/* 역명 */}
       <section className="flex justify-center">
         <StationTitle
-          line={station.line.id as SubwayLine}
+          line={station.line.code || station.line.id}
           stationName={station.stationName}
         />
       </section>
