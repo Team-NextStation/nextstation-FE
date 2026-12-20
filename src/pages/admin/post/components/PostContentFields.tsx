@@ -1,7 +1,8 @@
 import ArrowDown from "@/assets/arrow-down.svg?react";
 import CTAButton from "@/components/CTAButton";
-import { useId } from "react";
+import { useId, useState } from "react";
 import type { ReactNode } from "react";
+import { hasCompletePostSections } from "../postFormValues";
 import type { PostContentSection } from "./PostDetailModal";
 import PostTitleField from "./PostTitleField";
 
@@ -14,10 +15,11 @@ interface PostContentSectionProps {
   section: PostContentDraft;
   bodyPlaceholder: string;
   labelActions?: ReactNode;
+  onBodyBlur: () => void;
   onChange: (section: PostContentDraft) => void;
 }
 
-function PostContentSectionField({ index, section, bodyPlaceholder, labelActions, onChange }: PostContentSectionProps) {
+function PostContentSectionField({ index, section, bodyPlaceholder, labelActions, onBodyBlur, onChange }: PostContentSectionProps) {
   const bodyId = useId();
 
   return (
@@ -44,6 +46,7 @@ function PostContentSectionField({ index, section, bodyPlaceholder, labelActions
           required
           value={section.text}
           onChange={(event) => onChange({ ...section, text: event.target.value })}
+          onBlur={onBodyBlur}
           placeholder={bodyPlaceholder}
           className="h-[78px] w-full resize-none rounded-lg bg-white p-4 text-body-01 leading-[1.4] tracking-[-0.025em] text-gray-100 placeholder:text-gray-60 focus-visible:outline-2 focus-visible:outline-primary-70"
         />
@@ -59,6 +62,10 @@ interface PostContentFieldsProps {
 }
 
 export default function PostContentFields({ sections, bodyPlaceholder, onChange }: PostContentFieldsProps) {
+  const errorId = useId();
+  const [showValidation, setShowValidation] = useState(false);
+  const isMissingContent = showValidation && !hasCompletePostSections(sections);
+
   function moveSection(from: number, to: number) {
     const nextSections = [...sections];
     [nextSections[from], nextSections[to]] = [nextSections[to], nextSections[from]];
@@ -73,6 +80,7 @@ export default function PostContentFields({ sections, bodyPlaceholder, onChange 
           index={index}
           section={section}
           bodyPlaceholder={bodyPlaceholder}
+          onBodyBlur={() => setShowValidation(true)}
           labelActions={sections.length > 1 && (
             <div className="flex h-0 shrink-0 items-center gap-3">
               <div className="grid grid-cols-[44px_44px]">
@@ -111,17 +119,28 @@ export default function PostContentFields({ sections, bodyPlaceholder, onChange 
           }}
         />
       ))}
-      <CTAButton
-        variant="secondary"
-        height={50}
-        className="max-w-full focus-visible:ring-2 focus-visible:ring-primary-70"
-        onClick={() => {
-          const id = Math.max(...sections.map((section) => section.id)) + 1;
-          onChange([...sections, { id, text: "" }]);
-        }}
-      >
-        + 항목 추가
-      </CTAButton>
+      <div className="flex flex-col gap-2">
+        <CTAButton
+          variant="secondary"
+          height={50}
+          aria-describedby={isMissingContent ? errorId : undefined}
+          className={`max-w-full focus-visible:ring-2 focus-visible:ring-primary-70 ${isMissingContent ? "border-primary-80!" : ""}`}
+          onClick={() => {
+            if (!hasCompletePostSections(sections)) setShowValidation(true);
+            const id = Math.max(...sections.map((section) => section.id)) + 1;
+            onChange([...sections, { id, text: "" }]);
+          }}
+        >
+          + 항목 추가
+        </CTAButton>
+        {isMissingContent && (
+          <p id={errorId} role="alert" className="text-body-02 leading-[1.4] font-regular tracking-[-0.025em] text-primary-80">
+            {sections.some(({ text }) => text.trim())
+              ? "모든 항목의 본문을 작성해 주세요."
+              : "본문이 있는 항목을 하나 이상 작성해 주세요."}
+          </p>
+        )}
+      </div>
     </div>
   );
 }

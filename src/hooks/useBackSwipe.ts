@@ -19,7 +19,7 @@ export function captureBackPreview(key: string) {
 }
 
 function isDialogOpen() {
-  return document.querySelector('[role="dialog"], [aria-modal="true"]') !== null;
+  return document.querySelector('dialog[open], [role="dialog"], [aria-modal="true"]') !== null;
 }
 
 export function useSwipeBackOverride(
