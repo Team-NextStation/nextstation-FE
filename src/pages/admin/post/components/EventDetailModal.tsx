@@ -2,7 +2,7 @@ import Close from "@/assets/close.svg?react";
 import { useEffect, useRef } from "react";
 
 interface EventDetailModalProps {
-  eventId: string | number;
+  eventId?: string | number;
   imageUrl: string;
   imageAlt: string;
   onClose: () => void;
@@ -15,12 +15,12 @@ export default function EventDetailModal({
   onClose,
 }: EventDetailModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const storageKey = `event-modal-hidden:${eventId}`;
+  const storageKey = eventId === undefined ? null : `event-modal-hidden:${eventId}`;
 
   useEffect(() => {
     const dialog = dialogRef.current;
     try {
-      if (localStorage.getItem(storageKey) === new Date().toDateString()) return;
+      if (storageKey && localStorage.getItem(storageKey) === new Date().toDateString()) return;
     } catch {
       // 저장소를 사용할 수 없으면 이벤트를 표시한다.
     }
@@ -36,7 +36,7 @@ export default function EventDetailModal({
 
   function hideForToday() {
     try {
-      localStorage.setItem(storageKey, new Date().toDateString());
+      if (storageKey) localStorage.setItem(storageKey, new Date().toDateString());
     } catch {
       // 저장에 실패해도 현재 모달은 닫을 수 있다.
     }
@@ -53,7 +53,7 @@ export default function EventDetailModal({
       }}
       className="m-auto max-h-[calc(100dvh-16px)] w-[340px] max-w-[calc(100%-16px)] overflow-y-auto overscroll-contain bg-transparent backdrop:bg-black/65"
     >
-      <div className="relative aspect-[340/475] overflow-hidden rounded-lg">
+      <div className="relative aspect-[5/7] overflow-hidden rounded-lg bg-white">
         <img src={imageUrl} alt={imageAlt} className="size-full object-contain" />
         <button
           type="button"
@@ -67,7 +67,7 @@ export default function EventDetailModal({
         </button>
       </div>
 
-      <div className="flex h-[60px] items-start pt-3.5 pl-2">
+      <div className="flex h-[60px] items-center pl-2">
         <label className="flex cursor-pointer items-center gap-[6px] text-body-02 leading-[1.4] font-regular tracking-[-0.025em] text-white">
           <input
             type="checkbox"
