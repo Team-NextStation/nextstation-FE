@@ -5,19 +5,19 @@ import type { ReactNode } from "react";
 import type { PostContentSection } from "./PostDetailModal";
 import PostTitleField from "./PostTitleField";
 
-export interface NoticeContentDraft extends PostContentSection {
+export interface PostContentDraft extends PostContentSection {
   id: number;
 }
 
-interface NoticeContentSectionProps {
+interface PostContentSectionProps {
   index: number;
-  section: NoticeContentDraft;
+  section: PostContentDraft;
   bodyPlaceholder: string;
   labelActions?: ReactNode;
-  onChange: (section: NoticeContentDraft) => void;
+  onChange: (section: PostContentDraft) => void;
 }
 
-function NoticeContentSection({ index, section, bodyPlaceholder, labelActions, onChange }: NoticeContentSectionProps) {
+function PostContentSectionField({ index, section, bodyPlaceholder, labelActions, onChange }: PostContentSectionProps) {
   const bodyId = useId();
 
   return (
@@ -52,13 +52,13 @@ function NoticeContentSection({ index, section, bodyPlaceholder, labelActions, o
   );
 }
 
-interface NoticeContentFieldsProps {
-  sections: readonly NoticeContentDraft[];
+interface PostContentFieldsProps {
+  sections: readonly PostContentDraft[];
   bodyPlaceholder: string;
-  onChange: (sections: NoticeContentDraft[]) => void;
+  onChange: (sections: PostContentDraft[]) => void;
 }
 
-export default function NoticeContentFields({ sections, bodyPlaceholder, onChange }: NoticeContentFieldsProps) {
+export default function PostContentFields({ sections, bodyPlaceholder, onChange }: PostContentFieldsProps) {
   function moveSection(from: number, to: number) {
     const nextSections = [...sections];
     [nextSections[from], nextSections[to]] = [nextSections[to], nextSections[from]];
@@ -68,7 +68,7 @@ export default function NoticeContentFields({ sections, bodyPlaceholder, onChang
   return (
     <div className="flex w-full max-w-[360px] flex-col gap-8">
       {sections.map((section, index) => (
-        <NoticeContentSection
+        <PostContentSectionField
           key={section.id}
           index={index}
           section={section}
