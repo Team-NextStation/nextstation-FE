@@ -10,6 +10,7 @@ interface CTAButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: CTAButtonVariant;
   mode?: CTAButtonMode;
   width?: number;
+  height?: number;
   submitOnEnter?: boolean;
 }
 
@@ -36,6 +37,7 @@ export default function CTAButton({
   className = "",
   disabled = false,
   width = 360,
+  height = 60,
   submitOnEnter = false,
   ...props
 }: CTAButtonProps) {
@@ -81,9 +83,9 @@ export default function CTAButton({
         ref={buttonRef}
         type="button"
         disabled={disabled}
-        style={{ width }}
+        style={{ width, height }}
         className={`
-        flex gap-[10px] h-[60px] items-center justify-center rounded-lg py-3
+        flex gap-[10px] items-center justify-center rounded-lg py-3
         ${variantStyles[variant]}
         ${className}
       `}
@@ -102,9 +104,9 @@ export default function CTAButton({
       ref={buttonRef}
       type="button"
       disabled={disabled}
-      style={{ width }}
+      style={{ width, height }}
       className={`
-        flex h-[60px] items-center justify-center rounded-lg py-3
+        flex items-center justify-center rounded-lg py-3
         outline-none focus:outline-none focus-visible:outline-none
         ring-0 focus:ring-0 focus-visible:ring-0
         ${variantStyles[variant]}
