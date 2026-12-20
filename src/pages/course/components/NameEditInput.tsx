@@ -1,5 +1,6 @@
 import EditPen from "@/assets/edit-pen.svg?react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import { flushSync } from "react-dom";
 
 export default function NameEditInput({
   value,
@@ -17,27 +18,34 @@ export default function NameEditInput({
   const [prevDisabled, setPrevDisabled] = useState(disabled);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  const handleEditToggle = () => {
-    if (disabled) return;
+  function beginEditing() {
+    const input = inputRef.current;
+    if (disabled || isEditing || !input) return;
 
-    setIsEditing((prev) => {
-      const next = !prev;
-      if (next) setPlaceholder(value);
-      return next;
+    if (document.activeElement === input) input.blur();
+    // Make the input editable before focusing it within the tap handler on iOS.
+    flushSync(() => {
+      setPlaceholder(value);
+      setIsEditing(true);
     });
-  };
+    input.focus();
+    input.select();
+  }
+
+  function handleEditToggle() {
+    if (disabled) return;
+    if (isEditing) {
+      setIsEditing(false);
+      inputRef.current?.blur();
+      return;
+    }
+    beginEditing();
+  }
 
   if (disabled !== prevDisabled) {
     setPrevDisabled(disabled);
     if (disabled) setIsEditing(false);
   }
-
-  useEffect(() => {
-    if (isEditing) {
-      inputRef.current?.focus();
-      inputRef.current?.select();
-    }
-  }, [isEditing]);
 
   return (
     <div
@@ -50,17 +58,21 @@ export default function NameEditInput({
         ref={inputRef}
         value={value}
         placeholder={placeholder}
+        onClick={beginEditing}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === "Enter") setIsEditing(false);
         }}
       />
-      <div
+      <button
+        type="button"
+        aria-label={isEditing ? "제목 편집 완료" : "제목 편집"}
+        disabled={disabled}
         className={`absolute right-3 ${disabled ? "cursor-not-allowed opacity-50" : ""}`}
         onClick={handleEditToggle}
       >
-        <EditPen className="w-6 h-6 text-gray-70" />
-      </div>
+        <EditPen aria-hidden="true" className="w-6 h-6 text-gray-70" />
+      </button>
     </div>
   );
 }
