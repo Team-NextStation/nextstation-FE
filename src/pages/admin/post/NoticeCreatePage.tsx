@@ -4,6 +4,7 @@ import { useState } from "react";
 import NoticeContentFields, { type NoticeContentDraft } from "./components/NoticeContentFields";
 import PostAudienceField, { type PostAudience } from "./components/PostAudienceField";
 import PostDateTimeField from "./components/PostDateTimeField";
+import PostDetailModal from "./components/PostDetailModal";
 import PostFormHeader from "./components/PostFormHeader";
 import PostParticipationField, { type PostParticipation } from "./components/PostParticipationField";
 import PostPopupField from "./components/PostPopupField";
@@ -18,11 +19,16 @@ export default function NoticeCreatePage() {
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
   const [showPopup, setShowPopup] = useState(true);
+  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
 
   return (
     <main className="flex min-h-dvh flex-col bg-gray-10 pt-[calc(var(--safe-top)+12px)]">
       <div className="mx-auto w-full max-w-[390px]">
-        <PostFormHeader title="공지 등록" onClose={goBack} />
+        <PostFormHeader
+          title="공지 등록"
+          onPreview={() => setIsPreviewOpen(true)}
+          onClose={goBack}
+        />
         <div className="flex flex-col gap-8 px-[15px] pt-1.5 pb-8">
           <PostTitleField label="공지 제목" value={title} onChange={setTitle} />
           <NoticeContentFields
@@ -53,6 +59,16 @@ export default function NoticeCreatePage() {
           <CTAButton className="max-w-full">등록하기</CTAButton>
         </div>
       </div>
+      {isPreviewOpen && (
+        <PostDetailModal
+          title={title.trim() || "제목을 입력하세요"}
+          publishedDate={startsAt ? startsAt.split("T")[0].replaceAll("-", ".") : undefined}
+          content={sections
+            .map(({ heading, text }) => ({ heading: heading?.trim(), text }))
+            .filter(({ heading, text }) => heading || text.trim())}
+          onClose={() => setIsPreviewOpen(false)}
+        />
+      )}
     </main>
   );
 }

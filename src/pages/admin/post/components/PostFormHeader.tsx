@@ -19,6 +19,7 @@ export default function PostFormHeader({
       <div className="flex shrink-0 items-center gap-10">
         <button
           type="button"
+          aria-haspopup="dialog"
           onClick={onPreview}
           disabled={!onPreview}
           className="rounded-sm text-body-01 leading-[1.4] font-semibold tracking-[-0.025em] text-primary-80 focus-visible:outline-2 focus-visible:outline-primary-70"
