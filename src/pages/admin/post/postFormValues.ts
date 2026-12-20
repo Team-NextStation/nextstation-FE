@@ -1,6 +1,14 @@
-import type { PostAudience } from "./components/PostAudienceField";
 import type { PostContentDraft } from "./components/PostContentFields";
 import type { PostContentSection } from "./components/PostDetailModal";
+
+export const postPlatforms = [
+  { value: "ios", label: "iOS" },
+  { value: "android", label: "Android" },
+  { value: "web", label: "Web" },
+] as const;
+
+export type PostPlatform = (typeof postPlatforms)[number]["value"];
+export type PostAudience = "all" | readonly PostPlatform[];
 
 export interface PostFormValues {
   title: string;

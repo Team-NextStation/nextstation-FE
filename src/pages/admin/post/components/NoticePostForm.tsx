@@ -1,14 +1,14 @@
-import CTAButton from "@/components/CTAButton";
 import { useState } from "react";
-import { createContentDrafts, hasPostFormChanges, hasRequiredPostValues, type PostFormValues } from "../postFormValues";
+import { createContentDrafts, hasPostFormChanges, hasRequiredPostValues, type PostAudience, type PostFormValues } from "../postFormValues";
 import usePostExitConfirmation from "../usePostExitConfirmation";
-import PostAudienceField, { type PostAudience } from "./PostAudienceField";
+import PostAudienceField from "./PostAudienceField";
 import PostContentFields from "./PostContentFields";
 import PostDateTimeField from "./PostDateTimeField";
 import PostDetailModal from "./PostDetailModal";
 import PostDiscardModal from "./PostDiscardModal";
 import PostFormHeader from "./PostFormHeader";
 import PostPopupField from "./PostPopupField";
+import PostSubmitButton from "./PostSubmitButton";
 import PostTitleField from "./PostTitleField";
 
 export default function NoticePostForm({ initialValues }: { initialValues?: PostFormValues }) {
@@ -48,9 +48,7 @@ export default function NoticePostForm({ initialValues }: { initialValues?: Post
               onChange={setShowPopup}
             />
           </div>
-          <CTAButton className="max-w-full" disabled={!canSubmit}>
-            {initialValues ? "수정하기" : "등록하기"}
-          </CTAButton>
+          <PostSubmitButton postType="notice" isEditing={Boolean(initialValues)} disabled={!canSubmit} audience={audience} startsAt={startsAt} />
         </div>
       </div>
       {isDiscardOpen && <PostDiscardModal onStay={stay} onLeave={leave} />}

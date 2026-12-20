@@ -3,6 +3,7 @@ import CTAButton from "@/components/CTAButton";
 import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { hasCompletePostSections } from "../postFormValues";
+import PostBodyField from "./PostBodyField";
 import type { PostContentSection } from "./PostDetailModal";
 import PostTitleField from "./PostTitleField";
 
@@ -20,8 +21,6 @@ interface PostContentSectionProps {
 }
 
 function PostContentSectionField({ index, section, bodyPlaceholder, labelActions, onBodyBlur, onChange }: PostContentSectionProps) {
-  const bodyId = useId();
-
   return (
     <div className="flex flex-col gap-6">
       <PostTitleField
@@ -33,24 +32,14 @@ function PostContentSectionField({ index, section, bodyPlaceholder, labelActions
         value={section.heading ?? ""}
         onChange={(heading) => onChange({ ...section, heading })}
       />
-      <div className="flex flex-col gap-4">
-        <label
-          htmlFor={bodyId}
-          className="text-subtitle leading-[1.4] font-semibold tracking-[-0.025em] text-gray-100"
-        >
-          본문 <span aria-hidden="true">*</span>
-        </label>
-        <textarea
-          id={bodyId}
-          name={`sections[${index}].text`}
-          required
-          value={section.text}
-          onChange={(event) => onChange({ ...section, text: event.target.value })}
-          onBlur={onBodyBlur}
-          placeholder={bodyPlaceholder}
-          className="h-[78px] w-full resize-none rounded-lg bg-white p-4 text-body-01 leading-[1.4] tracking-[-0.025em] text-gray-100 placeholder:text-gray-60 focus-visible:outline-2 focus-visible:outline-primary-70"
-        />
-      </div>
+      <PostBodyField
+        label="본문"
+        name={`sections[${index}].text`}
+        value={section.text}
+        onChange={(text) => onChange({ ...section, text })}
+        onBlur={onBodyBlur}
+        placeholder={bodyPlaceholder}
+      />
     </div>
   );
 }

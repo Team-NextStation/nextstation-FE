@@ -102,6 +102,7 @@ const NoticeCreatePage = lazy(() => import("@/pages/admin/post/NoticeCreatePage"
 const EventCreatePage = lazy(() => import("@/pages/admin/post/EventCreatePage"));
 const NoticeEditPage = lazy(() => import("@/pages/admin/post/NoticeEditPage"));
 const EventEditPage = lazy(() => import("@/pages/admin/post/EventEditPage"));
+const WinnerAnnouncementCreatePage = lazy(() => import("@/pages/admin/post/WinnerAnnouncementCreatePage"));
 
 interface RouteErrorBoundaryProps {
   children: ReactNode;
@@ -245,6 +246,7 @@ function AppRoutes() {
             <Route path="/admin/post/event/create" element={<EventCreatePage />} />
             <Route path="/admin/post/notice/edit/:postId" element={<NoticeEditPage />} />
             <Route path="/admin/post/event/edit/:postId" element={<EventEditPage />} />
+            <Route path="/admin/post/event/:postId/winners/create" element={<WinnerAnnouncementCreatePage />} />
           </Route>
         </Routes>
       </Suspense>

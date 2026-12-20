@@ -1,13 +1,5 @@
+import { postPlatforms, type PostAudience, type PostPlatform } from "../postFormValues";
 import PostOptionChip from "./PostOptionChip";
-
-const platforms = [
-  { value: "ios", label: "iOS" },
-  { value: "android", label: "Android" },
-  { value: "web", label: "Web" },
-] as const;
-
-type PostPlatform = (typeof platforms)[number]["value"];
-export type PostAudience = "all" | readonly PostPlatform[];
 
 interface PostAudienceFieldProps {
   value: PostAudience;
@@ -24,7 +16,7 @@ export default function PostAudienceField({ value, onChange }: PostAudienceField
     const next = value.includes(platform)
       ? value.filter((selected) => selected !== platform)
       : [...value, platform];
-    onChange(next.length === 0 || next.length === platforms.length ? "all" : next);
+    onChange(next.length === 0 || next.length === postPlatforms.length ? "all" : next);
   }
 
   return (
@@ -34,7 +26,7 @@ export default function PostAudienceField({ value, onChange }: PostAudienceField
       </legend>
       <div className="mt-4 flex flex-wrap gap-2">
         <PostOptionChip label="전체" selected={value === "all"} onClick={() => onChange("all")} />
-        {platforms.map(({ value: platform, label }) => (
+        {postPlatforms.map(({ value: platform, label }) => (
           <PostOptionChip
             key={platform}
             label={label}

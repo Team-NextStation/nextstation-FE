@@ -5,11 +5,12 @@ import PostDateTimePicker from "./PostDateTimePicker";
 interface PostDateTimeFieldProps {
   label: string;
   required?: boolean;
+  hideLabel?: boolean;
   value: string;
   onChange: (value: string) => void;
 }
 
-export default function PostDateTimeField({ label, required = false, value, onChange }: PostDateTimeFieldProps) {
+export default function PostDateTimeField({ label, required = false, hideLabel = false, value, onChange }: PostDateTimeFieldProps) {
   const [isOpen, setIsOpen] = useState(false);
   const labelId = useId();
   const valueId = useId();
@@ -17,7 +18,7 @@ export default function PostDateTimeField({ label, required = false, value, onCh
 
   return (
     <div className="flex w-full max-w-[360px] flex-col gap-4">
-      <p id={labelId} className="text-subtitle leading-[1.4] font-semibold tracking-[-0.025em] text-gray-100">
+      <p id={labelId} className={hideLabel ? "sr-only" : "text-subtitle leading-[1.4] font-semibold tracking-[-0.025em] text-gray-100"}>
         {label}{required ? " *" : " (선택)"}
       </p>
       <div className="flex flex-col gap-1">

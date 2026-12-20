@@ -1,11 +1,10 @@
-import CTAButton from "@/components/CTAButton";
 import { useEffect, useState } from "react";
-import { createContentDrafts, getExternalLinkError, hasPostFormChanges, hasRequiredPostValues, type PostFormValues } from "../postFormValues";
+import { createContentDrafts, getExternalLinkError, hasPostFormChanges, hasRequiredPostValues, type PostAudience, type PostFormValues } from "../postFormValues";
 import usePostExitConfirmation from "../usePostExitConfirmation";
 import EventDetailModal from "./EventDetailModal";
 import EventImageField from "./EventImageField";
 import type { PostAppDestination } from "./PostAppDestinationField";
-import PostAudienceField, { type PostAudience } from "./PostAudienceField";
+import PostAudienceField from "./PostAudienceField";
 import PostContentFields from "./PostContentFields";
 import PostDateTimeField from "./PostDateTimeField";
 import PostDiscardModal from "./PostDiscardModal";
@@ -13,6 +12,7 @@ import PostFormHeader from "./PostFormHeader";
 import PostParticipationField, { type PostParticipation } from "./PostParticipationField";
 import PostPopupField from "./PostPopupField";
 import PostPublishSettings from "./PostPublishSettings";
+import PostSubmitButton from "./PostSubmitButton";
 import PostTitleField from "./PostTitleField";
 
 export interface EventPostValues extends PostFormValues {
@@ -109,9 +109,7 @@ export default function EventPostForm({ initialValues }: { initialValues?: Event
               onChange={setShowPopup}
             />
           </PostPublishSettings>
-          <CTAButton className="max-w-full" disabled={!canSubmit}>
-            {initialValues ? "수정하기" : "등록하기"}
-          </CTAButton>
+          <PostSubmitButton postType="event" isEditing={Boolean(initialValues)} disabled={!canSubmit} audience={audience} startsAt={startsAt} />
         </div>
       </div>
       {isDiscardOpen && <PostDiscardModal onStay={stay} onLeave={leave} />}
