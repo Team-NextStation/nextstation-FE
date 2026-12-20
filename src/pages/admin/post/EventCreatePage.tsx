@@ -3,6 +3,7 @@ import { useBackNavigation } from "@/hooks/useBackNavigation";
 import { useEffect, useState } from "react";
 import EventDetailModal from "./components/EventDetailModal";
 import EventImageField from "./components/EventImageField";
+import type { PostAppDestination } from "./components/PostAppDestinationField";
 import PostAudienceField, { type PostAudience } from "./components/PostAudienceField";
 import PostContentFields, { type PostContentDraft } from "./components/PostContentFields";
 import PostDateTimeField from "./components/PostDateTimeField";
@@ -19,6 +20,9 @@ export default function EventCreatePage() {
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [sections, setSections] = useState<PostContentDraft[]>([{ id: 1, text: "" }]);
   const [participation, setParticipation] = useState<PostParticipation>("none");
+  const [buttonLabel, setButtonLabel] = useState("");
+  const [appDestination, setAppDestination] = useState<PostAppDestination | null>(null);
+  const [externalLink, setExternalLink] = useState("");
   const [audience, setAudience] = useState<PostAudience>("all");
   const [startsAt, setStartsAt] = useState("");
   const [endsAt, setEndsAt] = useState("");
@@ -60,7 +64,16 @@ export default function EventCreatePage() {
               onChange={setSections}
             />
           </section>
-          <PostParticipationField value={participation} onChange={setParticipation} />
+          <PostParticipationField
+            value={participation}
+            onChange={setParticipation}
+            buttonLabel={buttonLabel}
+            onButtonLabelChange={setButtonLabel}
+            appDestination={appDestination}
+            onAppDestinationChange={setAppDestination}
+            externalLink={externalLink}
+            onExternalLinkChange={setExternalLink}
+          />
           <PostPublishSettings>
             <PostAudienceField value={audience} onChange={setAudience} />
             <PostDateTimeField label="게시 시작 일시" required value={startsAt} onChange={setStartsAt} />
