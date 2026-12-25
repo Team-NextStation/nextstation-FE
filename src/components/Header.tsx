@@ -12,6 +12,19 @@ interface HeaderProps {
   onCloseClick?: () => void;
 }
 
+export function HeaderCloseButton({ onClick }: { onClick?: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label="닫기"
+      className="flex size-6 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary-50 focus-visible:ring-offset-2"
+    >
+      <CloseIcon className="size-6" aria-hidden="true" />
+    </button>
+  );
+}
+
 export default function Header({
   title,
   showBack = false,
@@ -51,16 +64,7 @@ export default function Header({
       </div>
 
       <div className="flex items-center justify-end">
-        {showClose && (
-          <button
-            type="button"
-            onClick={onCloseClick}
-            aria-label="닫기"
-            className="flex size-6 items-center justify-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-primary-50 focus-visible:ring-offset-2"
-          >
-            <CloseIcon className="size-6" />
-          </button>
-        )}
+        {showClose && <HeaderCloseButton onClick={onCloseClick} />}
       </div>
     </header>
   );
