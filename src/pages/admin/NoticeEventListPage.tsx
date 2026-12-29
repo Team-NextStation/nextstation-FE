@@ -50,12 +50,11 @@ export default function NoticeEventPage() {
           </div>
 
           <div className="flex relative items-center justify-end">
-            {/* TODO : 경로 수정 */}
             <Dropdown
               trigger={<PlusIcon className="size-6" />}
               options={addOptions}
               value=""
-              onSelect={() => navigate("")}
+              onSelect={(value) => navigate(`/admin/post/${value}/create`)}
             />
           </div>
         </header>
@@ -126,7 +125,7 @@ export default function NoticeEventPage() {
       </section>
 
       {/* search + dropdown */}
-      <section className="flex self-center w-[363px] pb-5 gap-3">
+      <section className="flex self-center w-[calc(100%-32px)] max-w-[363px] pb-5 gap-3">
         <div className="relative flex-1 min-w-0">
           <input
             className="w-full p-2.5 pr-10 bg-white rounded-lg text-subtitle outline-none placeholder:text-gray-60 placeholder:text-subtitle placeholder:font-semibold placeholder:leading-[1.4] placeholder:tracking-[-0.4px]"
@@ -146,7 +145,7 @@ export default function NoticeEventPage() {
       </section>
 
       {/* list */}
-      <section className="flex flex-col items-center gap-2">
+      <section className="flex flex-col items-center gap-2 px-4">
         {isNoticeMode ? (
           <NoticePreviewCard status="ACTIVE" />
         ) : (

@@ -18,7 +18,7 @@ export default function NoticePreviewCard({
   const navigate = useNavigate();
 
   return (
-    <div className="flex flex-col w-[363px] gap-3 p-3 rounded-lg bg-white">
+    <div className="flex flex-col w-full max-w-[363px] gap-3 p-3 rounded-lg bg-white">
       {/* event info */}
       <div className="flex flex-col gap-1">
         <div className="flex justify-between">

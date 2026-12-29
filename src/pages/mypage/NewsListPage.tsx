@@ -30,9 +30,9 @@ export default function NewsListPage() {
         </header>
       </section>
 
-      <section className="flex flex-col items-center">
+      <section className="flex flex-col items-center px-4">
         {hasItems ? (
-          <div className="flex flex-col justify-center gap-2 ">
+          <div className="flex flex-col w-full max-w-[363px] justify-center gap-2">
             <NewsPreveiwCard isNew={true} />
             <NewsPreveiwCard isNew={false} />
           </div>

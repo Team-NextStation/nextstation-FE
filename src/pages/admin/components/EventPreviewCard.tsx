@@ -17,7 +17,7 @@ export default function EventPreviewCard({
   const navigate = useNavigate();
 
   return (
-    <div className="flex w-[363px] gap-3 p-3 rounded-lg bg-white">
+    <div className="flex w-full max-w-[363px] gap-3 p-3 rounded-lg bg-white">
       {/* event image */}
       <div className="flex items-center justify-center w-[85px] h-[119px] overflow-hidden rounded-md border">
         {/* TODO : image */}
