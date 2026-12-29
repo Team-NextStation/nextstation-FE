@@ -26,7 +26,7 @@ export default function SuccessModal({
         <div className="flex flex-col items-center gap-2.5">
           <CheckIcon />
           <div className="flex flex-col items-center gap-2">
-            <p className="text-title-02 font-semibold leading-1.4 tracking-[-0.45px] text-gray-100">
+            <p className="text-title-02 font-semibold leading-[1.4] tracking-[-0.45px] text-gray-100">
               {message}
             </p>
             {subtitle && (

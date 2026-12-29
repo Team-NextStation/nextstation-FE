@@ -4,7 +4,7 @@ import BackIcon from "@/assets/back.svg?react";
 import More from "@/assets/like/more.svg?react";
 
 import PlaceDetailContent from "./components/PlaceDetailContent";
-import StatusChip from "./components/StatusChip";
+import StatusChip from "./components/PlaceStatusChip";
 import ModalButton from "@/components/ModalButton";
 import ReasonModal from "./components/ReasonModal";
 import {

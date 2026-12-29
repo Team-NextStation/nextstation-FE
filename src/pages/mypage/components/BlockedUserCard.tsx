@@ -28,7 +28,7 @@ export default function BlockedUserCard({
             <ProfileDefault className="w-full h-full" />
           )}
         </div>
-        <span className="text-title-02 font-semibold leading-1.4 tracking-[-0.45px] text-gray-100">
+        <span className="text-title-02 font-semibold leading-[1.4] tracking-[-0.45px] text-gray-100">
           {name}
         </span>
       </div>
@@ -36,7 +36,7 @@ export default function BlockedUserCard({
       {isBlocked ? (
         <button
           onClick={onToggle}
-          className="flex gap-2 px-2 py-1 items-center bg-gray-40 rounded-lg text-body-01 font-semibold leading-1.4 trakcing-[-0.35px] text-gray-80 outline-none"
+          className="flex gap-2 px-2 py-1 items-center bg-gray-40 rounded-lg text-body-01 font-semibold leading-[1.4] trakcing-[-0.35px] text-gray-80 outline-none"
         >
           <CheckIcon />
           차단 중
@@ -44,7 +44,7 @@ export default function BlockedUserCard({
       ) : (
         <button
           onClick={onToggle}
-          className="flex px-2 py-1 items-center bg-gray-100 text-gray-10 text-body-01 font-semibold leading-1.4 tracking-[-0.35px] rounded-lg outline-none"
+          className="flex px-2 py-1 items-center bg-gray-100 text-gray-10 text-body-01 font-semibold leading-[1.4] tracking-[-0.35px] rounded-lg outline-none"
         >
           차단하기
         </button>

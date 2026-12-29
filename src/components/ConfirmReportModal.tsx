@@ -24,7 +24,7 @@ export default function ConfirmReportModal({
         className="flex relative flex-col gap-4 w-[340px] items-center bg-white px-4 pt-8 pb-6 rounded-lg"
       >
         <WarningIcon />
-        <p className="text-title-02 font-semibold leading-1.4 tracking-[-0.45px] text-gray-100">
+        <p className="text-title-02 font-semibold leading-[1.4] tracking-[-0.45px] text-gray-100">
           {reasonLabel}예요
         </p>
         <div className="flex w-full justify-between">

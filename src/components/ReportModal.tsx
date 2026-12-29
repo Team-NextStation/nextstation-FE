@@ -98,19 +98,19 @@ export default function ReportModal({
         className="flex relative flex-col gap-2 w-[360px] items-center bg-white px-4 pt-8 pb-6 rounded-lg"
       >
         <button
-          className="flex w-full items-center justify-center py-3 h-15 rounded-lg bg-gray-20 text-title-02 font-semibold leading-1.4 tracking-[-0.45px] text-gray-90 outline-none transition-colors active:bg-gray-40"
+          className="flex w-full items-center justify-center py-3 h-15 rounded-lg bg-gray-20 text-title-02 font-semibold leading-[1.4] tracking-[-0.45px] text-gray-90 outline-none transition-colors active:bg-gray-40"
           onClick={() => setStep("reportReason")}
         >
           신고하기
         </button>
         <button
-          className="flex w-full items-center justify-center py-3 h-15 rounded-lg bg-gray-20 text-title-02 font-semibold leading-1.4 trakcing-[-0.45px] text-gray-90 outline-none transition-colors active:bg-gray-40"
+          className="flex w-full items-center justify-center py-3 h-15 rounded-lg bg-gray-20 text-title-02 font-semibold leading-[1.4] trakcing-[-0.45px] text-gray-90 outline-none transition-colors active:bg-gray-40"
           onClick={() => setStep("blockConfirm")}
         >
           {reportTarget} 님 차단하기
         </button>
         <button
-          className="flex w-full items-center justify-center py-3 h-15 rounded-lg bg-white text-title-02 font-semibold leading-1.4 tracking-[-0.45px] text-gray-60 outline-none"
+          className="flex w-full items-center justify-center py-3 h-15 rounded-lg bg-white text-title-02 font-semibold leading-[1.4] tracking-[-0.45px] text-gray-60 outline-none"
           onClick={onClose}
         >
           닫기

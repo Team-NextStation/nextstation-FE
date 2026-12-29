@@ -1,5 +1,5 @@
 import type { SubwayLineInfo } from "@/types/subway";
-import type { StatusChipVariant } from "../components/StatusChip";
+import type { StatusChipVariant } from "../components/PlaceStatusChip";
 
 export const PLACE_HASHTAGS = [
   "자연과함께",

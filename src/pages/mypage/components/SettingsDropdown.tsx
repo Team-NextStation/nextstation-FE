@@ -10,6 +10,7 @@ type MenuSection = {
   id: string;
   title: string;
   items: MenuItem[];
+  onClick?: () => void; // 하위 항목이 없을 때 실행
 };
 
 export default function SettingsDropdown({
@@ -42,6 +43,7 @@ export default function SettingsDropdown({
             key={section.id}
             title={section.title}
             items={section.items}
+            onClick={section.onClick}
             isOpen={openSectionIds.includes(section.id)}
             onToggle={() => toggleSection(section.id)}
           />

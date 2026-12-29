@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import { CATEGORY_LABELS } from "./data/mockPlaces";
 import PlacePreviewCard from "./components/PlacePreviewCard";
 import { useNavigate } from "react-router-dom";
-import type { StatusChipVariant } from "./components/StatusChip";
+import type { StatusChipVariant } from "./components/PlaceStatusChip";
 import { getPlaces, type Place } from "@/api/admin";
 import { useInView } from "react-intersection-observer";
 import BaseLoading from "@/components/BaseLoading";
-import { useListHistoryValue, useListScrollRestoration } from "@/hooks/useListScrollRestoration";
+import {
+  useListHistoryValue,
+  useListScrollRestoration,
+} from "@/hooks/useListScrollRestoration";
 
 type StatusOption = {
   label: string;
@@ -115,7 +118,10 @@ export default function TrashPage() {
   );
 
   return (
-    <main ref={restoreScroll} className="flex flex-col h-dvh  bg-gray-10 pt-[calc(var(--safe-top)+12px)] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+    <main
+      ref={restoreScroll}
+      className="flex flex-col h-dvh  bg-gray-10 pt-[calc(var(--safe-top)+12px)] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+    >
       {/* header */}
       <Header showBack backFallbackPath="/admin" />
       <section className="flex justify-center pb-2.5">
