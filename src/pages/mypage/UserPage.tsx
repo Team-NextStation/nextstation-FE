@@ -199,7 +199,7 @@ export default function UserPage() {
             {isBlocked && (
               <div className="flex gap-[5px] items-center">
                 <WarningIcon className="size-4" />
-                <p className="flex text-body-02 leading-1.4 tracking-[-0.3px] text-primary-60">
+                <p className="flex text-body-02 leading-[1.4] tracking-[-0.3px] text-primary-60">
                   내가 차단한 사용자예요.
                 </p>
               </div>

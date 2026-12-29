@@ -130,10 +130,10 @@ export default function ReportReasonModal({
         className="flex relative flex-col gap-4 w-[360px] items-center bg-white px-4 pt-8 pb-6 rounded-lg"
       >
         <div className="flex flex-col items-center gap-2">
-          <span className="text-title-02 font-semibold leading-1.4 tracking-[-0.45px] text-gray-100">
+          <span className="text-title-02 font-semibold leading-[1.4] tracking-[-0.45px] text-gray-100">
             {isContentMode ? "콘텐츠 신고" : "사용자 신고"}
           </span>
-          <p className="text-body-01 leading-1.4 trakcing-[-0.35px] text-gray-50">
+          <p className="text-body-01 leading-[1.4] trakcing-[-0.35px] text-gray-50">
             신고하는 이유를 선택해주세요.
           </p>
         </div>
@@ -157,7 +157,7 @@ export default function ReportReasonModal({
                     <div className="absolute inset-0 rounded-full border border-gray-40 transition-colors peer-checked:border-primary-50" />
                     <div className="absolute inset-[4px] rounded-full bg-transparent peer-checked:bg-primary-50 transition-all" />
                   </div>
-                  <span className="text-subtitle leading-1.4 tracking-[-0.4px] text-gray-100">
+                  <span className="text-subtitle leading-[1.4] tracking-[-0.4px] text-gray-100">
                     {item.label}
                   </span>
                 </label>
@@ -179,7 +179,7 @@ export default function ReportReasonModal({
                     <div className="absolute inset-0 rounded-full border border-gray-40 transition-colors peer-checked:border-primary-50" />
                     <div className="absolute inset-[4px] rounded-full bg-transparent peer-checked:bg-primary-50 transition-all" />
                   </div>
-                  <span className="text-subtitle leading-1.4 tracking-[-0.4px] text-gray-100">
+                  <span className="text-subtitle leading-[1.4] tracking-[-0.4px] text-gray-100">
                     {item.label}
                   </span>
                 </label>
