@@ -10,13 +10,16 @@ import Dropdown from "../admin/components/Dropdown";
 import Search from "@/assets/admin/search.svg?react";
 import ArrowDown from "@/assets/arrow-down.svg?react";
 import { CATEGORY_LABELS } from "./data/mockPlaces";
-import type { StatusChipVariant } from "./components/StatusChip";
+import type { StatusChipVariant } from "./components/PlaceStatusChip";
 import { getPlaces, type Place } from "@/api/admin";
 import { searchStations } from "@/api/stations";
 import { useInView } from "react-intersection-observer";
 import BaseLoading from "@/components/BaseLoading";
 import { useBackNavigation } from "@/hooks/useBackNavigation";
-import { useListHistoryValue, useListScrollRestoration } from "@/hooks/useListScrollRestoration";
+import {
+  useListHistoryValue,
+  useListScrollRestoration,
+} from "@/hooks/useListScrollRestoration";
 
 type CategoryOption = {
   label: string;
@@ -56,7 +59,9 @@ export default function PlaceListPage() {
   const loadingMore = useRef(false);
   const [placesError, setPlacesError] = useState<string | null>(null);
   const [selectedLine, setSelectedLine] = useListHistoryValue("line", "전체");
-  const [selectedStation, setSelectedStation] = useListHistoryValue<string | null>("station", null);
+  const [selectedStation, setSelectedStation] = useListHistoryValue<
+    string | null
+  >("station", null);
   const [stationLookup, setStationLookup] = useListHistoryValue<{
     stationName: string;
     stationId: number | null;
@@ -66,15 +71,16 @@ export default function PlaceListPage() {
     swipeEnabled: !isPlacesLoading && !placesError && !isStationMenuOpen,
   });
 
-  const [selectedCategoryOption, setSelectedCategoryOption] = useListHistoryValue<
-    CategoryOption["value"] | null
-  >("category", null);
+  const [selectedCategoryOption, setSelectedCategoryOption] =
+    useListHistoryValue<CategoryOption["value"] | null>("category", null);
   const [selectedStatusOption, setSelectedStatusOption] = useListHistoryValue<
     StatusOption["value"] | null
   >("status", null);
 
   const selectedLineId =
-    selectedLine === "전체" ? undefined : Number(selectedLine.replace("호선", ""));
+    selectedLine === "전체"
+      ? undefined
+      : Number(selectedLine.replace("호선", ""));
 
   // 선택한 역 이름 -> stationId 변환
   useEffect(() => {
@@ -135,7 +141,12 @@ export default function PlaceListPage() {
     };
 
     fetchInitialPlaces();
-  }, [selectedLineId, selectedStationId, selectedCategoryOption, selectedStatusOption]);
+  }, [
+    selectedLineId,
+    selectedStationId,
+    selectedCategoryOption,
+    selectedStatusOption,
+  ]);
 
   // 스크롤로 다음 페이지 불러오기
   const loadMorePlaces = async () => {
@@ -197,7 +208,10 @@ export default function PlaceListPage() {
   );
 
   return (
-    <main ref={restoreScroll} className="flex flex-col h-dvh bg-gray-10 pt-[calc(var(--safe-top)+12px)] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+    <main
+      ref={restoreScroll}
+      className="flex flex-col h-dvh bg-gray-10 pt-[calc(var(--safe-top)+12px)] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden"
+    >
       {/* header */}
       <section className="flex flex-col gap-4 pb-2.5">
         <header className="flex w-full h-6 items-center px-[15px] justify-between">
@@ -263,7 +277,9 @@ export default function PlaceListPage() {
                   : "역 선택"}
               </span>
               <ArrowDown
-                className={`flex w-5 h-5 items-center justify-center ${isStationMenuOpen ? "rotate-180" : ""}`}
+                className={`flex w-5 h-5 items-center justify-center ${
+                  isStationMenuOpen ? "rotate-180" : ""
+                }`}
               />
             </button>
             <Dropdown
@@ -353,7 +369,9 @@ export default function PlaceListPage() {
               <button
                 type="button"
                 aria-pressed={selectedStation === null}
-                className={`w-full border-0 bg-transparent p-0 text-left text-subtitle font-semibold leading-[1.4] tracking-[-0.4px] ${selectedStation === null ? "text-gray-100" : "text-gray-60"}`}
+                className={`w-full border-0 bg-transparent p-0 text-left text-subtitle font-semibold leading-[1.4] tracking-[-0.4px] ${
+                  selectedStation === null ? "text-gray-100" : "text-gray-60"
+                }`}
                 onClick={() => {
                   setSelectedStation(null);
                   setIsStationMenuOpen(false);
@@ -365,7 +383,11 @@ export default function PlaceListPage() {
                 <button
                   type="button"
                   aria-pressed={selectedStation === stationName}
-                  className={`w-full border-0 bg-transparent p-0 text-left text-subtitle font-semibold leading-[1.4] tracking-[-0.4px] ${selectedStation === stationName ? "text-gray-100" : "text-gray-60"}`}
+                  className={`w-full border-0 bg-transparent p-0 text-left text-subtitle font-semibold leading-[1.4] tracking-[-0.4px] ${
+                    selectedStation === stationName
+                      ? "text-gray-100"
+                      : "text-gray-60"
+                  }`}
                   onClick={() => {
                     setSelectedStation(stationName);
                     setIsStationMenuOpen(false);

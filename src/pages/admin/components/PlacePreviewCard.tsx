@@ -1,5 +1,5 @@
 import TagChip from "@/pages/place/components/TagChip";
-import StatusChip, { type StatusChipVariant } from "./StatusChip";
+import StatusChip, { type StatusChipVariant } from "./PlaceStatusChip";
 import LineBadge from "@/components/LineBadge";
 import type { SubwayLineInfo } from "@/types/subway";
 import EmptyImage from "@/assets/admin/empty-image.svg?react";

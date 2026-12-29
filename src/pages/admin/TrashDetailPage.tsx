@@ -2,7 +2,7 @@ import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import BackIcon from "@/assets/back.svg?react";
 import PlaceDetailContent from "./components/PlaceDetailContent";
-import StatusChip from "./components/StatusChip";
+import StatusChip from "./components/PlaceStatusChip";
 import CTAButton from "@/components/CTAButton";
 import ConfirmModal from "@/components/ConfirmModal";
 import {

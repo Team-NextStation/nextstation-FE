@@ -1,5 +1,5 @@
 import { fetchWithRequiredAuth } from "./auth";
-import type { StatusChipVariant } from "@/pages/admin/components/StatusChip";
+import type { StatusChipVariant } from "@/pages/admin/components/PlaceStatusChip";
 import type { SubwayLine } from "@/types/subway";
 import { API_BASE_URL } from "./config";
 
@@ -71,7 +71,9 @@ export async function getSearchPlaces(keyword?: string): Promise<PlaceList> {
   if (keyword) params.set("keyword", keyword);
 
   const query = params.toString();
-  const url = `${API_BASE_URL}/api/v1/admin/places/search${query ? `?${query}` : ""}`;
+  const url = `${API_BASE_URL}/api/v1/admin/places/search${
+    query ? `?${query}` : ""
+  }`;
   const response = await fetchWithRequiredAuth(url);
 
   if (!response.ok) {
@@ -233,7 +235,9 @@ export async function getKakaoSearch(
   if (stationId !== undefined) params.set("stationId", stationId.toString());
 
   const query = params.toString();
-  const url = `${API_BASE_URL}/api/v1/admin/places/kakao-search${query ? `?${query}` : ""}`;
+  const url = `${API_BASE_URL}/api/v1/admin/places/kakao-search${
+    query ? `?${query}` : ""
+  }`;
   const response = await fetchWithRequiredAuth(url);
 
   if (!response.ok) {
