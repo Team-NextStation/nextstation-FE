@@ -88,6 +88,13 @@ const UnwrittenJournalListPage = lazy(
 const BlockedUserListPage = lazy(
   () => import("@/pages/mypage/BlockedUserListPage"),
 );
+const NewsListPage = lazy(() => import("@/pages/mypage/NewsListPage"));
+const NewsEventDetailPage = lazy(
+  () => import("@/pages/mypage/EventDetailPage"),
+);
+const NewsNoticeDetailPage = lazy(
+  () => import("@/pages/mypage/NoticeDetailPage"),
+);
 
 // admin
 const HomePage = lazy(() => import("@/pages/admin/HomePage"));
@@ -97,12 +104,21 @@ const TrashPage = lazy(() => import("@/pages/admin/TrashPage"));
 const PlaceDetailPage = lazy(() => import("@/pages/admin/PlaceDetailPage"));
 const PlaceEditPage = lazy(() => import("@/pages/admin/PlaceEditPage"));
 const PlaceCreatePage = lazy(() => import("@/pages/admin/PlaceCreatePage"));
+const NoticeEventPage = lazy(() => import("@/pages/admin/NoticeEventListPage"));
+const NoticeDetailPage = lazy(() => import("@/pages/admin/NoticeDetailPage"));
+const EventDetailPage = lazy(() => import("@/pages/admin/EventDetailPage"));
 const TrashDetailPage = lazy(() => import("@/pages/admin/TrashDetailPage"));
-const NoticeCreatePage = lazy(() => import("@/pages/admin/post/NoticeCreatePage"));
-const EventCreatePage = lazy(() => import("@/pages/admin/post/EventCreatePage"));
+const NoticeCreatePage = lazy(
+  () => import("@/pages/admin/post/NoticeCreatePage"),
+);
+const EventCreatePage = lazy(
+  () => import("@/pages/admin/post/EventCreatePage"),
+);
 const NoticeEditPage = lazy(() => import("@/pages/admin/post/NoticeEditPage"));
 const EventEditPage = lazy(() => import("@/pages/admin/post/EventEditPage"));
-const WinnerAnnouncementCreatePage = lazy(() => import("@/pages/admin/post/WinnerAnnouncementCreatePage"));
+const WinnerAnnouncementCreatePage = lazy(
+  () => import("@/pages/admin/post/WinnerAnnouncementCreatePage"),
+);
 
 interface RouteErrorBoundaryProps {
   children: ReactNode;
@@ -228,6 +244,15 @@ function AppRoutes() {
             path="/mypage/blocked-users"
             element={<BlockedUserListPage />}
           />
+          <Route path="/mypage/news" element={<NewsListPage />} />
+          <Route
+            path="/mypage/news/notice/:noticeId"
+            element={<NewsNoticeDetailPage />}
+          />
+          <Route
+            path="/mypage/news/event/:eventId"
+            element={<NewsEventDetailPage />}
+          />
 
           {/* admin - admin일 때만 보일 수 있도록 AdminRoute로 보호 */}
           <Route element={<AdminRoute />}>
@@ -240,13 +265,37 @@ function AppRoutes() {
             />
             <Route path="/admin/place/create" element={<PlaceCreatePage />} />
             <Route path="/admin/place/search" element={<SearchPage />} />
+            <Route path="/admin/notice-event" element={<NoticeEventPage />} />
+            <Route
+              path="/admin/notice-event/notice/:noticeId"
+              element={<NoticeDetailPage />}
+            />
+            <Route
+              path="/admin/notice-event/event/:eventId"
+              element={<EventDetailPage />}
+            />
             <Route path="/admin/trash" element={<TrashPage />} />
             <Route path="/admin/trash/:placeId" element={<TrashDetailPage />} />
-            <Route path="/admin/post/notice/create" element={<NoticeCreatePage />} />
-            <Route path="/admin/post/event/create" element={<EventCreatePage />} />
-            <Route path="/admin/post/notice/edit/:postId" element={<NoticeEditPage />} />
-            <Route path="/admin/post/event/edit/:postId" element={<EventEditPage />} />
-            <Route path="/admin/post/event/:postId/winners/create" element={<WinnerAnnouncementCreatePage />} />
+            <Route
+              path="/admin/post/notice/create"
+              element={<NoticeCreatePage />}
+            />
+            <Route
+              path="/admin/post/event/create"
+              element={<EventCreatePage />}
+            />
+            <Route
+              path="/admin/post/notice/edit/:postId"
+              element={<NoticeEditPage />}
+            />
+            <Route
+              path="/admin/post/event/edit/:postId"
+              element={<EventEditPage />}
+            />
+            <Route
+              path="/admin/post/event/:postId/winners/create"
+              element={<WinnerAnnouncementCreatePage />}
+            />
           </Route>
         </Routes>
       </Suspense>
