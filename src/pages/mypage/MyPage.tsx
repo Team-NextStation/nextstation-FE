@@ -111,6 +111,18 @@ export default function MyPage() {
       ],
     },
     {
+      id: "news",
+      title: "환승여행 소식",
+      items: [],
+      onClick: () => navigate("/mypage/news"),
+    },
+    {
+      id: "feedback",
+      title: "문의/건의하기",
+      items: [],
+      onClick: () => navigate("/mypage"), // TODO : 경로 수정
+    },
+    {
       id: "about",
       title: "about",
       items: [
@@ -172,10 +184,12 @@ export default function MyPage() {
   }, []);
 
   useEffect(() => {
-    void fetchMyJournals().catch((error) => {
-      console.error(error);
-      setJournalsError("여행 일지 목록을 불러오지 못했습니다.");
-    }).finally(() => setIsJournalsLoading(false));
+    void fetchMyJournals()
+      .catch((error) => {
+        console.error(error);
+        setJournalsError("여행 일지 목록을 불러오지 못했습니다.");
+      })
+      .finally(() => setIsJournalsLoading(false));
   }, [fetchMyJournals]);
 
   // 스크롤로 다음 페이지 불러오기
@@ -225,7 +239,9 @@ export default function MyPage() {
         cursor: !isStampMode && hasNext && !isLoadingMore ? nextCursor : null,
         loadMore: loadMoreJournals,
       }}
-      disabled={isStampMode || isJournalsLoading || isLoadingMore || isSettingsOpen}
+      disabled={
+        isStampMode || isJournalsLoading || isLoadingMore || isSettingsOpen
+      }
       className="flex flex-col h-dvh bg-gray-10 pt-[calc(var(--safe-top)+12px)] pb-[var(--bottom-nav-offset)] overflow-y-auto [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden gap-2.5"
     >
       {isLogoutModalOpen && (
@@ -322,7 +338,9 @@ export default function MyPage() {
               />
             )}
             <span
-              className={`relative z-10 text-subtitle font-semibold ${isStampMode ? "text-gray-100" : "text-gray-60"}`}
+              className={`relative z-10 text-subtitle font-semibold ${
+                isStampMode ? "text-gray-100" : "text-gray-60"
+              }`}
             >
               스탬프
             </span>
@@ -346,7 +364,9 @@ export default function MyPage() {
               />
             )}
             <span
-              className={`relative z-10 text-subtitle font-semibold ${!isStampMode ? "text-gray-100" : "text-gray-60"}`}
+              className={`relative z-10 text-subtitle font-semibold ${
+                !isStampMode ? "text-gray-100" : "text-gray-60"
+              }`}
             >
               여행일지
             </span>
@@ -406,7 +426,6 @@ export default function MyPage() {
         )}
       </section>
       <div ref={ref} className="h-1 w-full"></div>
-
     </PullToRefresh>
   );
 }
