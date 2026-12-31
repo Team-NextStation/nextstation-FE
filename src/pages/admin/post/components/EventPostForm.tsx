@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { createContentDrafts, getExternalLinkError, hasPostFormChanges, hasRequiredPostValues, postDateTime, toPostInput, type PostAudience, type PostFormValues } from "../postFormValues";
 import usePostExitConfirmation from "../usePostExitConfirmation";
 import { usePostSave } from "../usePostSave";
-import EventDetailModal from "./EventDetailModal";
+import EventDetailModal from "@/components/posts/EventDetailModal";
 import EventImageField from "./EventImageField";
 import type { PostAppDestination } from "./PostAppDestinationField";
 import PostAudienceField from "./PostAudienceField";

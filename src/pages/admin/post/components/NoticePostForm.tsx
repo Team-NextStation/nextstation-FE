@@ -7,7 +7,7 @@ import { usePostSave } from "../usePostSave";
 import PostAudienceField from "./PostAudienceField";
 import PostContentFields from "./PostContentFields";
 import PostDateTimeField from "./PostDateTimeField";
-import PostDetailModal from "./PostDetailModal";
+import PostDetailModal from "@/components/posts/PostDetailModal";
 import PostDiscardModal from "./PostDiscardModal";
 import PostFormHeader from "./PostFormHeader";
 import PostPopupField from "./PostPopupField";

@@ -7,7 +7,7 @@ import EndedEventSummary from "./components/EndedEventSummary";
 import PostBodyField from "./components/PostBodyField";
 import PostConfirmDialog from "./components/PostConfirmDialog";
 import PostDateTimeField from "./components/PostDateTimeField";
-import PostDetailModal from "./components/PostDetailModal";
+import PostDetailModal from "@/components/posts/PostDetailModal";
 import PostDiscardModal from "./components/PostDiscardModal";
 import PostEditUnavailable from "./components/PostEditUnavailable";
 import PostFormHeader from "./components/PostFormHeader";

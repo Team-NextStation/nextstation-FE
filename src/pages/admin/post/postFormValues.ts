@@ -1,7 +1,7 @@
 import type { AdminPostDetail, PostTarget } from "@/api/adminPosts";
 import type { EventPostValues } from "./components/EventPostForm";
 import type { PostContentDraft } from "./components/PostContentFields";
-import type { PostContentSection } from "./components/PostDetailModal";
+import type { PostContentSection } from "@/components/posts/PostDetailModal";
 
 export const postPlatforms = [
   { value: "IOS", label: "iOS" },

@@ -8,10 +8,11 @@ import { useAuth } from '@/contexts/useAuth';
 import { useNavigate } from 'react-router-dom';
 import Button from '@/components/Button';
 import BottomNav from '@/components/BottomNav';
+import HomePostPopups from './home/HomePostPopups';
 
 function MainPage() {
   const navigate = useNavigate();
-  const { isChecking, isLoggedIn } = useAuth();
+  const { status, isChecking, isLoggedIn } = useAuth();
 
   return (
     <main className="relative flex flex-col h-dvh overflow-hidden bg-gray-10 gap-8 pt-[calc(var(--safe-top)+12px)] [@media(max-height:800px)]:grid [@media(max-height:800px)]:grid-rows-[45px_80px_minmax(0,1fr)_auto] [@media(max-height:800px)]:gap-3 [@media(max-height:800px)]:min-h-[calc(480px+var(--safe-top)+var(--safe-bottom))] [@media(max-height:800px)]:[&>nav]:relative [@media(max-height:800px)]:[&>nav]:inset-auto [@media(max-height:800px)]:[&>nav]:pb-[var(--safe-bottom)]">
@@ -68,6 +69,7 @@ function MainPage() {
     </section>
 
     <BottomNav mode="main"/>
+    {!isChecking && <HomePostPopups key={status} isLoggedIn={isLoggedIn} />}
     </main>
   )
 }
