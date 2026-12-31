@@ -1,6 +1,9 @@
+import { saveAdminPost, uploadEventImage } from "@/api/adminPosts";
+import { showToast } from "@/pages/course/components/ShowToast";
 import { useEffect, useState } from "react";
-import { createContentDrafts, getExternalLinkError, hasPostFormChanges, hasRequiredPostValues, type PostAudience, type PostFormValues } from "../postFormValues";
+import { createContentDrafts, getExternalLinkError, hasPostFormChanges, hasRequiredPostValues, postDateTime, toPostInput, type PostAudience, type PostFormValues } from "../postFormValues";
 import usePostExitConfirmation from "../usePostExitConfirmation";
+import { usePostSave } from "../usePostSave";
 import EventDetailModal from "./EventDetailModal";
 import EventImageField from "./EventImageField";
 import type { PostAppDestination } from "./PostAppDestinationField";
@@ -23,7 +26,8 @@ export interface EventPostValues extends PostFormValues {
   externalLink: string;
 }
 
-export default function EventPostForm({ initialValues }: { initialValues?: EventPostValues }) {
+export default function EventPostForm({ initialValues, postId }: { initialValues?: EventPostValues; postId?: string }) {
+  const { save, saving } = usePostSave();
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [image, setImage] = useState<{ file?: File; url: string } | null>(() => initialValues?.imageUrl
     ? { url: initialValues.imageUrl }
@@ -34,7 +38,7 @@ export default function EventPostForm({ initialValues }: { initialValues?: Event
   const [buttonLabel, setButtonLabel] = useState(initialValues?.buttonLabel ?? "");
   const [appDestination, setAppDestination] = useState<PostAppDestination | null>(initialValues?.appDestination ?? null);
   const [externalLink, setExternalLink] = useState(initialValues?.externalLink ?? "");
-  const [audience, setAudience] = useState<PostAudience>(initialValues?.audience ?? "all");
+  const [audience, setAudience] = useState<PostAudience>(initialValues?.audience ?? "ALL");
   const [startsAt, setStartsAt] = useState(initialValues?.startsAt ?? "");
   const [endsAt, setEndsAt] = useState(initialValues?.endsAt ?? "");
   const [showPopup, setShowPopup] = useState(initialValues?.showPopup ?? true);
@@ -44,22 +48,45 @@ export default function EventPostForm({ initialValues }: { initialValues?: Event
     || buttonLabel.trim() !== (initialValues?.buttonLabel.trim() ?? "")
     || appDestination !== (initialValues?.appDestination ?? null)
     || externalLink.trim() !== (initialValues?.externalLink.trim() ?? "");
-  const { isDiscardOpen, requestClose, stay, leave, swipeHandlers } = usePostExitConfirmation(hasChanges);
+  const { isDiscardOpen, requestClose, stay, leave, swipeHandlers } = usePostExitConfirmation(hasChanges && !saving);
   const hasParticipationDetails = participation === "none" || (
     buttonLabel.trim() !== "" && (participation === "app"
       ? appDestination !== null
       : externalLink.trim() !== "" && !getExternalLinkError(externalLink))
   );
-  const canSubmit = hasRequiredPostValues({ title, sections, audience, startsAt })
+  const invalidPeriod = Boolean(endsAt) && postDateTime(endsAt) <= postDateTime(startsAt);
+  const canSubmit = hasRequiredPostValues({ title, sections, startsAt })
     && image !== null && endsAt !== "" && hasParticipationDetails;
 
   useEffect(() => {
     if (image?.file) return () => URL.revokeObjectURL(image.url);
   }, [image]);
 
+  async function submit() {
+    const input = toPostInput({ title, sections, audience, startsAt, endsAt, showPopup });
+    if (!image) return;
+    const savedImageUrl = image.file ? await uploadEventImage(image.file) : image.url;
+    if (image.file) setImage({ url: savedImageUrl });
+    const actionType = participation === "external" ? "EXTERNAL_LINK"
+      : participation === "app" ? (appDestination === "explore" ? "COURSE_BROWSE" : "JOURNAL_WRITE") : null;
+    await saveAdminPost("EVENT", {
+      ...input,
+      endAt: endsAt,
+      imageUrl: savedImageUrl,
+      actionType,
+      actionLabel: actionType ? buttonLabel.trim() : null,
+      actionUrl: actionType === "EXTERNAL_LINK" ? externalLink.trim() : null,
+    }, postId);
+  }
+
+  function finishSave() {
+    showToast({ message: postId ? "이벤트를 수정했어요." : "이벤트를 등록했어요." });
+    leave();
+  }
+
   return (
-    <main {...swipeHandlers} className="flex min-h-dvh flex-col bg-gray-10 pt-[calc(var(--safe-top)+12px)]">
-      <div className="mx-auto w-full max-w-[390px]">
+    <main {...swipeHandlers} aria-busy={saving} className="flex min-h-dvh flex-col bg-gray-10 pt-[calc(var(--safe-top)+12px)]">
+      <div className="mx-auto w-full max-w-[390px]" inert={saving}>
         <PostFormHeader
           title={initialValues ? "이벤트 수정" : "이벤트 등록"}
           onPreview={image ? () => setIsPreviewOpen(true) : undefined}
@@ -109,7 +136,10 @@ export default function EventPostForm({ initialValues }: { initialValues?: Event
               onChange={setShowPopup}
             />
           </PostPublishSettings>
-          <PostSubmitButton postType="event" isEditing={Boolean(initialValues)} disabled={!canSubmit} audience={audience} startsAt={startsAt} />
+          {invalidPeriod && (
+            <p className="text-body-02 text-gray-70">게시 종료 일시는 시작 일시보다 늦어야 해요.</p>
+          )}
+          <PostSubmitButton postType="event" isEditing={Boolean(initialValues)} disabled={!canSubmit || invalidPeriod} audience={audience} startsAt={startsAt} saving={saving} onSubmit={() => void save(submit, finishSave)} />
         </div>
       </div>
       {isDiscardOpen && <PostDiscardModal onStay={stay} onLeave={leave} />}

@@ -1,9 +1,9 @@
+import { createWinnerAnnouncement, type AdminPostDetail } from "@/api/adminPosts";
 import CTAButton from "@/components/CTAButton";
 import { showToast } from "@/pages/course/components/ShowToast";
 import { useState } from "react";
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import EndedEventSummary from "./components/EndedEventSummary";
-import type { EventPostValues } from "./components/EventPostForm";
 import PostBodyField from "./components/PostBodyField";
 import PostConfirmDialog from "./components/PostConfirmDialog";
 import PostDateTimeField from "./components/PostDateTimeField";
@@ -13,43 +13,59 @@ import PostEditUnavailable from "./components/PostEditUnavailable";
 import PostFormHeader from "./components/PostFormHeader";
 import PostOptionChip from "./components/PostOptionChip";
 import PostTitleField from "./components/PostTitleField";
-import type { PostEditState } from "./postFormValues";
+import { postDateTime, seoulDateTimeNow } from "./postFormValues";
+import { useAdminPost } from "./useAdminPost";
+import { usePostSave } from "./usePostSave";
 import usePostExitConfirmation from "./usePostExitConfirmation";
 
 const pageTitle = "당첨자 발표 등록";
 const initialTitle = "당첨자 발표";
 
-function todayDate() {
-  const now = new Date();
-  return [now.getFullYear(), now.getMonth() + 1, now.getDate()]
-    .map((part) => String(part).padStart(2, "0"))
-    .join(".");
-}
-
-function WinnerAnnouncementForm({ event }: { event: EventPostValues }) {
+function WinnerAnnouncementForm({ event }: { event: AdminPostDetail }) {
+  const { save, saving } = usePostSave();
   const [title, setTitle] = useState(initialTitle);
   const [body, setBody] = useState("");
   const [mode, setMode] = useState<"now" | "scheduled">("scheduled");
   const [scheduledAt, setScheduledAt] = useState("");
-  const [isPreviewOpen, setIsPreviewOpen] = useState(false);
+  const [preview, setPreview] = useState<{ date: string }>();
   const [isConfirmOpen, setIsConfirmOpen] = useState(false);
   const isScheduled = mode === "scheduled";
+  const eventEnd = postDateTime(event.endAt ?? "");
+  const canPublishNow = event.status === "ENDED";
+  const isBeforeEnd = Boolean(scheduledAt) && postDateTime(scheduledAt) < eventEnd;
   const actionLabel = isScheduled ? "발표 예약" : "지금 발표";
-  const canSubmit = Boolean(title.trim() && body.trim() && (!isScheduled || scheduledAt));
+  const canSubmit = Boolean(title.trim() && body.trim() && (isScheduled ? scheduledAt && !isBeforeEnd : canPublishNow));
   const hasChanges = title.trim() !== initialTitle || body.trim() !== "" || !isScheduled || scheduledAt !== "";
-  const { isDiscardOpen, requestClose, stay, leave, swipeHandlers } = usePostExitConfirmation(hasChanges);
-  const previewDate = isScheduled ? scheduledAt.split("T")[0].replaceAll("-", ".") : todayDate();
+  const { isDiscardOpen, requestClose, stay, leave, swipeHandlers } = usePostExitConfirmation(hasChanges && !saving);
+  function openPreview() {
+    const startsAt = isScheduled ? scheduledAt : seoulDateTimeNow();
+    setPreview({ date: startsAt.slice(0, 10).replaceAll("-", ".") });
+  }
+
+  async function submit() {
+    await createWinnerAnnouncement(event.postId, {
+      title: title.trim(),
+      content: body.trim(),
+      startAt: isScheduled ? scheduledAt : seoulDateTimeNow(),
+    });
+  }
+
+  function finishSave() {
+    showToast({ message: isScheduled ? "당첨자 발표를 예약했어요." : "당첨자를 발표했어요." });
+    leave();
+  }
 
   return (
-    <main {...swipeHandlers} className="flex min-h-dvh flex-col bg-gray-10 pt-[calc(var(--safe-top)+12px)]">
-      <div className="mx-auto w-full max-w-[390px]">
-        <PostFormHeader title={pageTitle} onPreview={() => setIsPreviewOpen(true)} onClose={requestClose} />
+    <main {...swipeHandlers} aria-busy={saving} className="flex min-h-dvh flex-col bg-gray-10 pt-[calc(var(--safe-top)+12px)]">
+      <div className="mx-auto w-full max-w-[390px]" inert={saving}>
+        <PostFormHeader title={pageTitle} onPreview={openPreview} onClose={requestClose} />
         <div className="flex flex-col gap-6 px-[15px] pt-2 pb-8">
           <EndedEventSummary
             title={event.title}
-            imageUrl={event.imageUrl}
-            startsAt={event.startsAt}
-            endsAt={event.endsAt}
+            imageUrl={event.imageUrl ?? undefined}
+            startsAt={event.startAt}
+            endsAt={event.endAt ?? ""}
+            ended={event.status === "ENDED"}
           />
           <PostTitleField label="발표 제목" value={title} onChange={setTitle} />
           <PostBodyField
@@ -68,6 +84,7 @@ function WinnerAnnouncementForm({ event }: { event: EventPostValues }) {
                 <PostOptionChip
                   label="지금 발표"
                   selected={!isScheduled}
+                  disabled={!canPublishNow}
                   onClick={() => setMode("now")}
                   className="h-11! w-[175px]"
                 />
@@ -78,22 +95,28 @@ function WinnerAnnouncementForm({ event }: { event: EventPostValues }) {
                   className="h-11! w-[175px]"
                 />
               </div>
+              {!canPublishNow && (
+                <p className="text-body-02 text-gray-70">이벤트가 종료되면 바로 발표할 수 있어요.</p>
+              )}
               {isScheduled && (
                 <PostDateTimeField label="발표 일시" hideLabel required value={scheduledAt} onChange={setScheduledAt} />
               )}
+              {isScheduled && isBeforeEnd && (
+                <p className="text-body-02 text-gray-70">발표 일시는 이벤트 종료 일시와 같거나 늦어야 해요.</p>
+              )}
             </div>
           </fieldset>
-          <CTAButton className="mt-3 max-w-full" aria-haspopup="dialog" disabled={!canSubmit} onClick={() => setIsConfirmOpen(true)}>
-            {actionLabel}
+          <CTAButton className="mt-3 max-w-full" aria-haspopup="dialog" disabled={!canSubmit || saving} onClick={() => setIsConfirmOpen(true)}>
+            {saving ? "저장 중…" : actionLabel}
           </CTAButton>
         </div>
       </div>
-      {isPreviewOpen && (
+      {preview && (
         <PostDetailModal
           title={title.trim() || "당첨자 발표"}
-          publishedDate={previewDate || undefined}
+          publishedDate={preview.date || undefined}
           content={body.trim() ? [{ text: body }] : []}
-          onClose={() => setIsPreviewOpen(false)}
+          onClose={() => setPreview(undefined)}
         />
       )}
       {isDiscardOpen && <PostDiscardModal onStay={stay} onLeave={leave} />}
@@ -107,7 +130,7 @@ function WinnerAnnouncementForm({ event }: { event: EventPostValues }) {
           onDismiss={() => setIsConfirmOpen(false)}
           onPrimary={() => {
             setIsConfirmOpen(false);
-            showToast({ message: "당첨자 발표 기능은 아직 연결되지 않았어요." });
+            void save(submit, finishSave);
           }}
         />
       )}
@@ -117,11 +140,14 @@ function WinnerAnnouncementForm({ event }: { event: EventPostValues }) {
 
 export default function WinnerAnnouncementCreatePage() {
   const { postId } = useParams();
-  const state = useLocation().state as PostEditState<EventPostValues> | null;
+  const { data: event, failed, retry } = useAdminPost(postId, "EVENT");
 
-  if (!state?.values || String(state.postId) !== postId) {
-    return <PostEditUnavailable title={pageTitle} />;
+  if (!event) return <PostEditUnavailable title={pageTitle} failed={failed} onRetry={retry} />;
+  if (event.status === "SCHEDULED" || event.winner) {
+    return <PostEditUnavailable title={pageTitle} failed message={event.winner
+      ? "이미 당첨자 발표가 등록된 이벤트예요."
+      : "게시 예정인 이벤트에는 당첨자 발표를 등록할 수 없어요."} />;
   }
 
-  return <WinnerAnnouncementForm key={postId} event={state.values} />;
+  return <WinnerAnnouncementForm key={postId} event={event} />;
 }

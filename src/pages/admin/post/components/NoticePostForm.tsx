@@ -1,6 +1,9 @@
+import { saveAdminPost } from "@/api/adminPosts";
+import { showToast } from "@/pages/course/components/ShowToast";
 import { useState } from "react";
-import { createContentDrafts, hasPostFormChanges, hasRequiredPostValues, type PostAudience, type PostFormValues } from "../postFormValues";
+import { createContentDrafts, hasPostFormChanges, hasRequiredPostValues, postDateTime, toPostInput, type PostAudience, type PostFormValues } from "../postFormValues";
 import usePostExitConfirmation from "../usePostExitConfirmation";
+import { usePostSave } from "../usePostSave";
 import PostAudienceField from "./PostAudienceField";
 import PostContentFields from "./PostContentFields";
 import PostDateTimeField from "./PostDateTimeField";
@@ -11,21 +14,33 @@ import PostPopupField from "./PostPopupField";
 import PostSubmitButton from "./PostSubmitButton";
 import PostTitleField from "./PostTitleField";
 
-export default function NoticePostForm({ initialValues }: { initialValues?: PostFormValues }) {
+export default function NoticePostForm({ initialValues, postId }: { initialValues?: PostFormValues; postId?: string }) {
+  const { save, saving } = usePostSave();
   const [title, setTitle] = useState(initialValues?.title ?? "");
   const [sections, setSections] = useState(() => createContentDrafts(initialValues?.sections));
-  const [audience, setAudience] = useState<PostAudience>(initialValues?.audience ?? "all");
+  const [audience, setAudience] = useState<PostAudience>(initialValues?.audience ?? "ALL");
   const [startsAt, setStartsAt] = useState(initialValues?.startsAt ?? "");
   const [endsAt, setEndsAt] = useState(initialValues?.endsAt ?? "");
   const [showPopup, setShowPopup] = useState(initialValues?.showPopup ?? true);
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const hasChanges = hasPostFormChanges({ title, sections, audience, startsAt, endsAt, showPopup }, initialValues);
-  const canSubmit = hasRequiredPostValues({ title, sections, audience, startsAt });
-  const { isDiscardOpen, requestClose, stay, leave, swipeHandlers } = usePostExitConfirmation(hasChanges);
+  const invalidPeriod = Boolean(endsAt) && postDateTime(endsAt) <= postDateTime(startsAt);
+  const canSubmit = hasRequiredPostValues({ title, sections, startsAt });
+  const { isDiscardOpen, requestClose, stay, leave, swipeHandlers } = usePostExitConfirmation(hasChanges && !saving);
+
+  async function submit() {
+    const input = toPostInput({ title, sections, audience, startsAt, endsAt, showPopup });
+    await saveAdminPost("NOTICE", input, postId);
+  }
+
+  function finishSave() {
+    showToast({ message: postId ? "공지를 수정했어요." : "공지를 등록했어요." });
+    leave();
+  }
 
   return (
-    <main {...swipeHandlers} className="flex min-h-dvh flex-col bg-gray-10 pt-[calc(var(--safe-top)+12px)]">
-      <div className="mx-auto w-full max-w-[390px]">
+    <main {...swipeHandlers} aria-busy={saving} className="flex min-h-dvh flex-col bg-gray-10 pt-[calc(var(--safe-top)+12px)]">
+      <div className="mx-auto w-full max-w-[390px]" inert={saving}>
         <PostFormHeader
           title={initialValues ? "공지 수정" : "공지 등록"}
           onPreview={() => setIsPreviewOpen(true)}
@@ -48,7 +63,10 @@ export default function NoticePostForm({ initialValues }: { initialValues?: Post
               onChange={setShowPopup}
             />
           </div>
-          <PostSubmitButton postType="notice" isEditing={Boolean(initialValues)} disabled={!canSubmit} audience={audience} startsAt={startsAt} />
+          {invalidPeriod && (
+            <p className="text-body-02 text-gray-70">게시 종료 일시는 시작 일시보다 늦어야 해요.</p>
+          )}
+          <PostSubmitButton postType="notice" isEditing={Boolean(initialValues)} disabled={!canSubmit || invalidPeriod} audience={audience} startsAt={startsAt} saving={saving} onSubmit={() => void save(submit, finishSave)} />
         </div>
       </div>
       {isDiscardOpen && <PostDiscardModal onStay={stay} onLeave={leave} />}

@@ -1,15 +1,13 @@
-import { useLocation, useParams } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import NoticePostForm from "./components/NoticePostForm";
 import PostEditUnavailable from "./components/PostEditUnavailable";
-import type { PostEditState, PostFormValues } from "./postFormValues";
+import { toPostForm } from "./postFormValues";
+import { useAdminPost } from "./useAdminPost";
 
 export default function NoticeEditPage() {
   const { postId } = useParams();
-  const state = useLocation().state as PostEditState<PostFormValues> | null;
+  const { data, failed, retry } = useAdminPost(postId, "NOTICE");
 
-  if (!state?.values || String(state.postId) !== postId) {
-    return <PostEditUnavailable title="공지 수정" />;
-  }
-
-  return <NoticePostForm key={postId} initialValues={state.values} />;
+  if (!data) return <PostEditUnavailable title="공지 수정" failed={failed} onRetry={retry} />;
+  return <NoticePostForm key={postId} postId={postId} initialValues={toPostForm(data)} />;
 }

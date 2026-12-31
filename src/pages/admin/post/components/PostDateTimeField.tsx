@@ -31,7 +31,7 @@ export default function PostDateTimeField({ label, required = false, hideLabel =
           onClick={() => setIsOpen(!isOpen)}
           className="flex h-10 w-full items-center justify-between gap-2 rounded-lg border border-gray-40 bg-gray-20 px-2.5 py-2 text-left text-body-01 leading-[1.4] font-regular tracking-[-0.025em] text-gray-70 focus-visible:outline-2 focus-visible:outline-primary-70"
         >
-          <span id={valueId}>{value ? value.replaceAll("-", ".").replace("T", " ") : "날짜 및 시간 선택"}</span>
+          <span id={valueId}>{value ? value.slice(0, 16).replaceAll("-", ".").replace("T", " ") : "날짜 및 시간 선택"}</span>
           <CalendarIcon className="size-6 shrink-0" aria-hidden="true" />
         </button>
         {!required && (
