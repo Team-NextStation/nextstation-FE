@@ -1,14 +1,16 @@
+import type { AdminPostDetail, PostTarget } from "@/api/adminPosts";
+import type { EventPostValues } from "./components/EventPostForm";
 import type { PostContentDraft } from "./components/PostContentFields";
-import type { PostContentSection } from "./components/PostDetailModal";
+import type { PostContentSection } from "@/components/posts/PostDetailModal";
 
 export const postPlatforms = [
-  { value: "ios", label: "iOS" },
-  { value: "android", label: "Android" },
-  { value: "web", label: "Web" },
+  { value: "IOS", label: "iOS" },
+  { value: "ANDROID", label: "Android" },
+  { value: "WEB", label: "Web" },
 ] as const;
 
 export type PostPlatform = (typeof postPlatforms)[number]["value"];
-export type PostAudience = "all" | readonly PostPlatform[];
+export type PostAudience = PostTarget;
 
 export interface PostFormValues {
   title: string;
@@ -17,11 +19,6 @@ export interface PostFormValues {
   startsAt: string;
   endsAt: string;
   showPopup: boolean;
-}
-
-export interface PostEditState<Values extends PostFormValues> {
-  postId: string | number;
-  values: Values;
 }
 
 export function createContentDrafts(sections: readonly PostContentSection[] = []): PostContentDraft[] {
@@ -34,10 +31,9 @@ export function hasCompletePostSections(sections: readonly PostContentSection[])
   return sections.length > 0 && sections.every(({ text }) => text.trim() !== "");
 }
 
-export function hasRequiredPostValues({ title, sections, audience, startsAt }: Pick<PostFormValues, "title" | "sections" | "audience" | "startsAt">) {
+export function hasRequiredPostValues({ title, sections, startsAt }: Pick<PostFormValues, "title" | "sections" | "startsAt">) {
   return title.trim() !== ""
     && hasCompletePostSections(sections)
-    && (audience === "all" || audience.length > 0)
     && startsAt !== "";
 }
 
@@ -64,14 +60,56 @@ export function hasPostFormChanges(values: PostFormValues, initial?: PostFormVal
       .filter(([heading, text]) => heading || text);
   }
 
-  function normalizeAudience(audience: PostAudience) {
-    return audience === "all" ? audience : [...audience].sort().join(",");
-  }
-
   return values.title.trim() !== (initial?.title.trim() ?? "")
     || JSON.stringify(normalizeSections(values.sections)) !== JSON.stringify(normalizeSections(initial?.sections ?? []))
-    || normalizeAudience(values.audience) !== normalizeAudience(initial?.audience ?? "all")
+    || values.audience !== (initial?.audience ?? "ALL")
     || values.startsAt !== (initial?.startsAt ?? "")
     || values.endsAt !== (initial?.endsAt ?? "")
     || values.showPopup !== (initial?.showPopup ?? true);
+}
+
+export function toPostInput(values: PostFormValues) {
+  return {
+    title: values.title.trim(),
+    sections: values.sections.map(({ heading, text }) => ({
+      subtitle: heading?.trim() || null,
+      content: text.trim(),
+    })),
+    target: values.audience,
+    startAt: values.startsAt,
+    endAt: values.endsAt || null,
+    isPopup: values.showPopup,
+  };
+}
+
+export function toPostForm(post: AdminPostDetail): PostFormValues {
+  return {
+    title: post.title,
+    sections: post.sections.map(({ subtitle, content }) => ({ heading: subtitle ?? undefined, text: content })),
+    audience: post.target,
+    startsAt: post.startAt,
+    endsAt: post.endAt ?? "",
+    showPopup: post.isPopup,
+  };
+}
+
+export function toEventForm(post: AdminPostDetail): EventPostValues {
+  return {
+    ...toPostForm(post),
+    imageUrl: post.imageUrl ?? undefined,
+    participation: post.actionType === "EXTERNAL_LINK" ? "external" : post.actionType ? "app" : "none",
+    buttonLabel: post.actionLabel ?? "",
+    appDestination: post.actionType === "COURSE_BROWSE" ? "explore" : post.actionType === "JOURNAL_WRITE" ? "journal" : null,
+    externalLink: post.actionUrl ?? "",
+  };
+}
+
+// The API exchanges Seoul wall-clock times without an offset.
+export function postDateTime(value: string) {
+  return Date.parse(`${value}+09:00`);
+}
+
+export function seoulDateTimeNow() {
+  const seoulOffsetMs = 9 * 60 * 60 * 1000;
+  return new Date(Date.now() + seoulOffsetMs).toISOString().slice(0, 19);
 }

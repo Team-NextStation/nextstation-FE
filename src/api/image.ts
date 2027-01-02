@@ -2,7 +2,7 @@ import { fetchWithRequiredAuth, getAccessToken } from "@/api/auth";
 
 import { API_BASE_URL } from "@/api/config";
 
-export type ImageFolder = "JOURNAL" | "PROFILE" | "STATIC_PLACE";
+export type ImageFolder = "JOURNAL" | "PROFILE" | "STATIC_PLACE" | "EVENT";
 
 export interface PresignedUrlItem {
   presignedUrl: string;

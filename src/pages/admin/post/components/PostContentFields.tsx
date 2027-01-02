@@ -4,7 +4,7 @@ import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { hasCompletePostSections } from "../postFormValues";
 import PostBodyField from "./PostBodyField";
-import type { PostContentSection } from "./PostDetailModal";
+import type { PostContentSection } from "@/components/posts/PostDetailModal";
 import PostTitleField from "./PostTitleField";
 
 export interface PostContentDraft extends PostContentSection {

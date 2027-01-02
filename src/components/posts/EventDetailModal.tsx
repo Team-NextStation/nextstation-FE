@@ -1,60 +1,69 @@
 import Close from "@/assets/close.svg?react";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 interface EventDetailModalProps {
-  eventId?: string | number;
-  imageUrl: string;
+  imageUrl?: string | null;
   imageAlt: string;
+  content?: ReactNode;
+  action?: ReactNode;
   onClose: () => void;
+  onHideToday?: () => Promise<void>;
 }
 
 export default function EventDetailModal({
-  eventId,
   imageUrl,
   imageAlt,
+  content,
+  action,
   onClose,
+  onHideToday,
 }: EventDetailModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const storageKey = eventId === undefined ? null : `event-modal-hidden:${eventId}`;
+  const [isHiding, setIsHiding] = useState(false);
+  const [hideFailed, setHideFailed] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
-    try {
-      if (storageKey && localStorage.getItem(storageKey) === new Date().toDateString()) return;
-    } catch {
-      // 저장소를 사용할 수 없으면 이벤트를 표시한다.
-    }
-
     dialog?.showModal();
     return () => dialog?.close();
-  }, [storageKey]);
+  }, []);
 
   function closeModal() {
     dialogRef.current?.close();
     onClose();
   }
 
-  function hideForToday() {
+  async function hideForToday() {
+    setIsHiding(true);
+    setHideFailed(false);
     try {
-      if (storageKey) localStorage.setItem(storageKey, new Date().toDateString());
+      await onHideToday?.();
+      closeModal();
     } catch {
-      // 저장에 실패해도 현재 모달은 닫을 수 있다.
+      setHideFailed(true);
+      setIsHiding(false);
     }
-    closeModal();
   }
 
   return (
     <dialog
       ref={dialogRef}
-      aria-label="이벤트 안내"
+      aria-label={imageAlt}
       onCancel={(event) => {
         event.preventDefault();
         closeModal();
       }}
       className="m-auto max-h-[calc(100dvh-16px)] w-[340px] max-w-[calc(100%-16px)] overflow-y-auto overscroll-contain bg-transparent backdrop:bg-black/65"
     >
-      <div className="relative aspect-[5/7] overflow-hidden rounded-lg bg-white">
-        <img src={imageUrl} alt={imageAlt} className="size-full object-contain" />
+      <div className="relative overflow-hidden rounded-lg bg-white">
+        {imageUrl ? (
+          <img src={imageUrl} alt={imageAlt} className="aspect-[5/7] w-full object-contain" />
+        ) : (
+          <div className="flex flex-col gap-3 px-5 pt-12 pb-5">
+            <h2 className="text-title-02 font-semibold">{imageAlt}</h2>
+            {content}
+          </div>
+        )}
         <button
           type="button"
           aria-label="닫기"
@@ -67,15 +76,19 @@ export default function EventDetailModal({
         </button>
       </div>
 
-      <div className="flex h-[60px] items-center pl-2">
+      {action && <div className="pt-2">{action}</div>}
+      <div className="flex min-h-[60px] flex-col justify-center gap-1 px-2 py-2">
         <label className="flex cursor-pointer items-center gap-[6px] text-body-02 leading-[1.4] font-regular tracking-[-0.025em] text-white">
           <input
             type="checkbox"
-            onChange={hideForToday}
+            checked={isHiding}
+            disabled={isHiding}
+            onChange={() => void hideForToday()}
             className="size-5 shrink-0 cursor-pointer appearance-none rounded-sm border border-primary-50 checked:bg-primary-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           />
           오늘 하루 보지 않기
         </label>
+        {hideFailed && <p role="alert" className="text-body-02 text-white">숨김 설정을 저장하지 못했어요. 다시 시도해주세요.</p>}
       </div>
     </dialog>
   );

@@ -5,7 +5,7 @@ export default function usePostExitConfirmation(hasChanges: boolean) {
   const [isDiscardOpen, setIsDiscardOpen] = useState(false);
   const swipeStart = useRef<{ id: number; x: number; y: number } | null>(null);
   const showWarning = () => setIsDiscardOpen(true);
-  const leave = useBackNavigation("/admin", {
+  const leave = useBackNavigation("/admin/notice-event", {
     onSwipeBack: hasChanges ? showWarning : undefined,
     registerSwipe: hasChanges,
   });
